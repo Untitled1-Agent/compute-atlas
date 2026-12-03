@@ -77,6 +77,7 @@ uaWorldRail=function(rows) {
   return `<section class="ua-editorial geo-scope-rail">${uiKicker("01 / "+(local?"LOCAL LANDSCAPE":country?"COUNTRY FOCUS":"REGIONAL TAKEAWAY"))}<h2>${esc(label)}.<br>Compute, in place.</h2><p>${fmt(rows.length)} native source records across ${new Set(rows.map(r=>r.collection)).size} publications. Follow the mapped locations, operators and original evidence in this scope.</p><dl class="ua-facts"><div><dt>Mapped locations</dt><dd>${fmt(rows.filter(r=>r.mapped).length)}</dd></div><div><dt>Native outlines</dt><dd>${fmt(rows.filter(r=>r.geometry).length)}</dd></div><div><dt>Published facility power</dt><dd>${uiPower(model.power)}</dd></div></dl><small>Epoch current-power model · ${model.known} quantified centers. Native publications may overlap.</small><button class="text-button" ${action}>${esc(nextLabel)} ${uiIcon("arrow")}</button></section><section class="ua-editorial">${uiKicker("02 / "+(country?"LOCAL CONCENTRATIONS":"COUNTRIES & TERRITORIES"))}<h2>${country?"Places behind<br>the footprint.":"A connected<br>regional landscape."}</h2>${country?geoMarketRows(markets):uiSourceRanking(rows,"country",5)}<button class="text-button" ${country?"data-geo-markets":"data-geo-browse"}>${country?"All local source groups":"Browse every country"} ${uiIcon("arrow")}</button></section><section class="ua-editorial">${uiKicker("03 / "+(next?"GO INSIDE A LOCATION":"SOURCE COVERAGE"))}<h2>${next?esc(next.name):"Keep every source<br>in view."}</h2><p>${next?esc(next.operator||next.country)+" · "+(next.geometry?"Inspect its native mapped outline and original source fields.":CAMPUS_SCENES.scenes.some(s=>s.project_id===next.id)?"Explore dated imagery and independently reviewed physical evidence.":"Explore the published location and independently mapped surroundings."):"Unlocated records remain available in the directory and exports. No location or capacity is invented."}</p><button class="text-button" ${next?`data-geo-inside="${esc(next.id)}"`:"data-geo-browse"}>${next?"Inspect physical context":"Browse source geography"} ${uiIcon("arrow")}</button></section>`;
 };
 function geoMapLabel() {
+  if (atlasCurrentInterior()) return atlasCurrentInterior().name + " · Interior";
   if (uaState.scale>=4) return "Campus site map";
   if (uaState.scale===3) return "Local facilities & infrastructure";
   if (geoIsReferenceRegion()) return "US East & Midwest compute map";
@@ -96,7 +97,7 @@ function geoBreadcrumbs() {
   if (region&&region!=="Not supplied") parts.push(`<button data-ua-region="${esc(region)}">${esc(region)}</button>`);
   if (country&&country!=="Not supplied") parts.push(`<button data-geo-country="${esc(country)}">${esc(country)}</button>`);
   if (r&&uaState.scale>=3) parts.push(`<button data-geo-parent="${esc(r.id)}">${esc(r.name)}</button>`);
-  parts.push(`<span aria-current="page">${esc(UA_SCALES[uaState.scale])}</span>`);
+  parts.push(`<span aria-current="page">${uaState.orbit ? "Orbit" : atlasCurrentInterior() ? "Interior" : esc(UA_SCALES[uaState.scale])}</span>`);
   $("#breadcrumb").innerHTML=`<span class="geo-breadcrumb" aria-label="Atlas location">${parts.join('<span aria-hidden="true">›</span>')}</span>`;
 }
 const geoOriginalNav=renderNav;
@@ -107,7 +108,7 @@ const geoOriginalRefresh=uaRefreshData;
 uaRefreshData=function(){
   geoOriginalRefresh(); if(state.view!=="atlas")return;
   const r=uaRecord(uaState.selected),[title,subtitle]=uiTitle(r),intro=$('.ua-intro > div:first-child');
-  if(intro){intro.querySelector('h1').innerHTML=title;let p=intro.querySelector('.ui-subtitle');if(subtitle&&!p){p=document.createElement('p');p.className='ui-subtitle';intro.append(p);}if(p){p.textContent=subtitle;p.hidden=!subtitle;}}
+  if(!uaState.orbit&&intro){intro.querySelector('h1').innerHTML=title;let p=intro.querySelector('.ui-subtitle');if(subtitle&&!p){p=document.createElement('p');p.className='ui-subtitle';intro.append(p);}if(p){p.textContent=subtitle;p.hidden=!subtitle;}}
   $('.ui-editorial-atlas')?.setAttribute('data-ua-scale',String(uaState.scale));
   const caption=$('.ua-map-head h2');if(caption)caption.textContent=geoMapLabel();
   const chips=$('.ui-active-filters');if(chips)chips.innerHTML=uiFilterChips();geoBreadcrumbs();

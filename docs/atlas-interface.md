@@ -140,3 +140,23 @@ source failures, six scales, comparisons, research-session transfer, offline
 attachments and phone/tablet layouts. `qa/research-workspace.py` exercises native
 bookmarks, saved views and spreadsheet exports. Browser screenshot artifacts are
 review evidence; inspect them alongside the approved mockups.
+
+## Fly between scales
+
+The Atlas opens in Orbit. **Descend to Earth** brings the globe in close.
+Use the camera path to move among World, Continent, Region, Metro, Campus and
+Facility. Double-click a map marker to descend toward its record. The selected
+geographic anchor carries through the camera handoff between projections.
+
+**Flight routes** offers three guided descents. Pause to explore any scale, use
+**Next stop** to advance manually, or select a stop on the camera path. Reduced
+motion disables automatic playback and camera motion on launch. Dragging, zooming
+or using camera keys pauses a running flight.
+
+Prineville includes an interactive schematic of the historical Open Compute
+airflow section. Its Section and Plan views explain the relationships published
+in the 2011 specification. Rack counts and dimensions in the model are
+illustrative. Google Lenoir links its 2012 operator walkthrough to the mapped
+campus and loads the external player on request. New Carlisle ends at a reviewed
+historical roof outline. Interior access is offered only for matched campus
+identities with published interior evidence.

@@ -105,7 +105,7 @@ class ResearchMap {
         this.lon += dl * .14; this.lat += da * .14; this.zoom += dz * .14; this.dirty = true;
         if (Math.abs(dl) + Math.abs(da) + Math.abs(dz) < .03) { Object.assign(this, this.target); this.target = null; }
       }
-      if (this.dirty) { this.draw(); this.dirty = false; }
+      if (this.dirty && !this.cameraFlight) { this.draw(); this.dirty = false; }
       // RAF is only alive while this one visible map exists; no background animation.
       this.raf = requestAnimationFrame(this.frame);
     };
