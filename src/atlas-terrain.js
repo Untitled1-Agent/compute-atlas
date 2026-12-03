@@ -24,14 +24,14 @@ const AtlasTerrain = (() => {
       const ocean = b > r * 1.12 && b > g * 1.02,
         relief = (r * 0.27 + g * 0.58 + b * 0.15) / 255;
       if (ocean) {
-        pixels[j] = 5;
-        pixels[j + 1] = 13 + relief * 4;
-        pixels[j + 2] = 23 + relief * 6;
+        pixels[j] = 8;
+        pixels[j + 1] = 20 + relief * 11;
+        pixels[j + 2] = 37 + relief * 22;
       } else {
         const v = Math.pow(relief, 2.1);
-        pixels[j] = 5 + v * 12;
-        pixels[j + 1] = 16 + v * 23;
-        pixels[j + 2] = 26 + v * 28;
+        pixels[j] = 12 + v * 47;
+        pixels[j + 1] = 29 + v * 46;
+        pixels[j + 2] = 40 + v * 43;
       }
     }
 
@@ -51,7 +51,7 @@ const AtlasTerrain = (() => {
   function paint(map) {
     load();
     if (!pixels) return false;
-    const quality = map.drag ? 0.55 : 0.9;
+    const quality = map.drag || map.cameraFlight ? 0.55 : 0.9;
     const w = Math.max(1, Math.round(map.w * quality)),
       h = Math.max(1, Math.round(map.h * quality));
     const key = JSON.stringify([
@@ -61,6 +61,7 @@ const AtlasTerrain = (() => {
       map.lat,
       map.lon,
       map.zoom,
+      map.cx, map.cy, map.radius,
       map.bounds,
     ]);
     if (map.terrainKey !== key) {

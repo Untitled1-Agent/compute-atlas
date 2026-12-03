@@ -131,7 +131,7 @@ try:
     page.set_viewport_size({'width':width,'height':height});page.evaluate('uiPreset("world");scrollTo(0,0)');settle(page);capture(page,entry+'-world-'+str(width))
     check(entry+' responsive world at '+str(width),page.evaluate('document.documentElement.scrollWidth<=innerWidth&&document.querySelector("#ua-map").getBoundingClientRect().height>=250'))
     check(entry+' unique geographic labels at '+str(width),page.evaluate('new Set(globe.markerLabels.map(r=>r.title)).size===globe.markerLabels.length'))
-    if width<=390:check(entry+' usable phone scale and zoom targets at '+str(width),page.evaluate('[...document.querySelectorAll(".ua-scales button,.ua-map-buttons button")].every(b=>b.getBoundingClientRect().height>=44)'))
+    if width<=390:check(entry+' usable phone scale and zoom targets at '+str(width),page.evaluate('[...document.querySelectorAll(".flight-depth button,.ua-map-buttons button")].every(b=>b.getBoundingClientRect().height>=44)'))
     if width==768:check(entry+' tablet retains adjacent analysis rail',page.evaluate('document.querySelector(".ua-rail").getBoundingClientRect().left>document.querySelector("#ua-map").getBoundingClientRect().right'))
     if width==1280:check(entry+' short-desktop analysis cards fit',page.locator('.ua-rail').evaluate('e=>e.scrollHeight<=e.clientHeight+1'))
     if width==1280:check(entry+' short-desktop metrics visible',page.locator('.ua-kpis').evaluate('e=>e.getBoundingClientRect().bottom<=innerHeight'))

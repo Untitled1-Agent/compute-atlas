@@ -85,10 +85,14 @@ jobs:
           node --check src/atlas-presentation.js
           node --check src/global-exploration.js
           node --check src/anchor-imagery.js
+          node --check src/atlas-interior.js
+          node --check src/atlas-flight.js
       - name: Isolated design study export and browser regressions
         run: python qa/design-review.py
       - name: Primary global atlas and native physical context
         run: python qa/unified-atlas.py
+      - name: Orbit-to-interior flight on the hosted and offline editions
+        run: python qa/atlas-flight.py
       - name: Six reference compositions and complete editorial journeys
         run: python qa/editorial-parity.py
       - name: Country journeys on every continent and offline aerial evidence

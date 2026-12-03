@@ -50,11 +50,12 @@ function uaContextSource(){
   const r=uaRecord(uaState.selected),capture=uaCaptureFor(r);openDrawer('atlas-context-source');$('#drawer-type').textContent='MAP SOURCES & COVERAGE';
   $('#drawer-content').innerHTML=`<h1>A source for the physical world.</h1>${uaImageSource(globe?.manifest)}<p>${esc(UA_CONTEXT_INDEX.policy||'Native map geometry is independent of project evidence.')}</p><dl class="ua-facts"><div><dt>Global captured context</dt><dd>${fmt(UA_CONTEXT_INDEX.feature_count||0)} native map features</dd></div><div><dt>Published anchor locations</dt><dd>${fmt(UA_CONTEXT_INDEX.anchor_count||0)}</dd></div><div><dt>Countries / territories</dt><dd>${esc((UA_CONTEXT_INDEX.countries||[]).join(', '))}</dd></div><div><dt>Capture date</dt><dd>${esc(UA_CONTEXT_INDEX.captured_at?.slice(0,10)||'Not supplied')}</dd></div><div><dt>License</dt><dd>${catalogLink('https://www.openstreetmap.org/copyright','ODbL · OpenStreetMap contributors')}</dd></div></dl><button class="btn" data-ua-context-index>Export complete context manifest ↓</button><h2>Independent source layers</h2><p>Natural Earth supplies generalized global reference geography. Native OpenStreetMap context supplies captured buildings, roads, power and telecommunications tags around published compute locations. Live street tiles are optional and are loaded only for the visible map. No route establishes a facility’s utility service or fiber connection.</p>${capture?`<h2>Selected location capture</h2><p>${fmt(capture.feature_count)} native objects in this bounded source batch. OSM database timestamp: ${esc(capture.osm_base)}.</p><pre class="ua-source-code">${esc(capture.query)}</pre><p class="ua-source-code">SHA-256: ${esc(capture.response_sha256)}</p><button class="btn" data-ua-context-export>Export this native capture ↓</button>`:'<p>No bounded context capture matches this selected record. Its native footprint, if supplied, remains available.</p>'}<h2>Geometry and identity</h2><p>Building outlines, tagged heights, power voltage and source edit dates retain their native meanings. Features around a compute anchor are mapped surroundings, not an inferred campus inventory. Licensed aerial scenes and reviewed roof interpretations keep their own provenance.</p>`;
 }
+let uaLastMarkerPick = null;
 class UnifiedAtlasMap extends CatalogMap {
   constructor(canvas){
-    super(canvas);this.ua=true;this.skipCatalogSave=true;this.scope={sites:uaRows(false).filter(r=>r.mapped),bounds:[-180,-80,180,80]};this.labels=uaState.layers.labels;this.level=uaState.scale;this.markerLabels=[];
-    const selected=uaRecord(uaState.selected),center=uaState.region==='All'?(uaState.scale===1?[39,-43]:[24,20]):(catalogCameras[uaState.region]||catalogCameras.All);
-    Object.assign(this,{flat:uaState.scale>=2,lat:center[0],lon:center[1],zoom:uaState.scale===1?1.7:1});
+    super(canvas);this.ua=true;this.skipCatalogSave=true;this.scope={sites:uaRows(false).filter(r=>r.mapped),bounds:[-180,-80,180,80]};this.labels=uaState.layers.labels;this.level=uaState.scale;this.orbit=uaState.orbit;this.markerLabels=[];
+    const selected=uaRecord(uaState.selected),center=this.orbit?[38,-45]:uaState.region==='All'?(uaState.scale===1?[39,-43]:[24,20]):(catalogCameras[uaState.region]||catalogCameras.All);
+    Object.assign(this,{flat:uaState.scale>=2,lat:center[0],lon:center[1],zoom:this.orbit?.72:uaState.scale===1?1.7:1});
     if(uaState.camera)Object.assign(this,{...uaState.camera,bounds:[...uaState.camera.bounds]});
     else if(this.flat){const span=uaState.scale===2?18:uaState.scale===3?1.6:.035;if(selected?.mapped)this.bounds=[selected.lon-span/2,Math.max(-80,selected.lat-span*.3),selected.lon+span/2,Math.min(80,selected.lat+span*.3)];else this.bounds=uaFitBounds(this.scope.sites,null,.7,.5);}
     this.scope.sites=uaRows().filter(r=>r.mapped);this.dirty=true;this.tiles=new Map();
@@ -63,20 +64,104 @@ class UnifiedAtlasMap extends CatalogMap {
   }
   destroy(){clearTimeout(this.cameraTimer);this.skipCatalogSave=true;super.destroy();}
   markCustom(){}
+  prepare(){
+    super.prepare();
+    if(this.flat)return;
+    const orbit=this.flightOrbit??Number(this.orbit);
+    const small=this.w<620;
+    this.cx+=(this.w*(small?.52:.69)-this.cx)*orbit;
+    this.cy+=(this.h*(small?.24:.49)-this.cy)*orbit;
+    const orbitRadius=Math.min(this.w*(small?.41:.28),this.h*(small?.38:.63));
+    this.radius+=(orbitRadius*this.zoom-this.radius)*orbit;
+  }
+  cameraZoom(factor,event){
+    if(factor>1&&this.orbit&&this.zoom*factor>=.87){
+      uaGo({orbit:false,scale:0,camera:atlasOrbitCamera(this.lat,this.lon,Math.min(1.42,Math.max(.94,this.zoom*factor)))});
+      $('#ua-map')?.focus({preventScroll:true});return;
+    }
+    if(factor>1&&!this.flat&&this.zoom*factor>2.8){
+      this.prepare();
+      const bounds=this.canvas.getBoundingClientRect();
+      let lat=this.lat,lon=this.lon;
+      if(event){
+        const x=(event.clientX-bounds.left-this.cx)/this.radius,y=(this.cy-event.clientY+bounds.top)/this.radius;
+        const distance=x*x+y*y;
+        if(distance<1){
+          const z=Math.sqrt(1-distance);
+          lat=Math.asin(y*this.cl0+z*this.sl0)/geographicRadians;
+          lon+=Math.atan2(x,z*this.cl0-y*this.sl0)/geographicRadians;
+        }
+      }
+      uaGo({scale:2,scope:'viewport',camera:atlasLocalCamera({lat,lon},25,15),sceneCamera:null});
+      $('#ua-map')?.focus({preventScroll:true});return;
+    }
+    if(factor<1&&this.flat&&(this.bounds[2]-this.bounds[0])/factor>170){
+      const lat=(this.bounds[1]+this.bounds[3])/2,lon=(this.bounds[0]+this.bounds[2])/2;
+      uaGo({scale:1,camera:atlasOrbitCamera(lat,lon,2.1),scope:'geography'});
+      $('#ua-map')?.focus({preventScroll:true});return;
+    }
+    const selected=uaRecord(uaState.selected);
+    if(factor>1&&this.flat&&selected?.mapped&&(this.bounds[2]-this.bounds[0])/factor<.11){
+      this.prepare();const p=this.project(selected.lon,selected.lat),box=this.canvas.getBoundingClientRect();
+      if(p.x>0&&p.x<this.w&&p.y>0&&p.y<this.h&&(!event||Math.hypot(event.clientX-box.left-p.x,event.clientY-box.top-p.y)<100)){
+        uaGo({scale:4,camera:null,sceneCamera:null,mode:'3d'});$('#ua-map')?.focus({preventScroll:true});return;
+      }
+    }
+    super.cameraZoom(factor,event);
+  }
+  drawSpace(){
+    const c=this.ctx,{w,h,cx,cy,radius:R}=this;
+    const sky=c.createRadialGradient(cx,cy,R*.25,cx,cy,Math.max(w,h)*.72);
+    sky.addColorStop(0,'#1a2c46');sky.addColorStop(.52,'#0b1425');sky.addColorStop(1,'#060912');
+    c.fillStyle=sky;c.fillRect(0,0,w,h);
+    for(const [i,star] of this.stars.entries()){
+      c.fillStyle=i%13===0?'#b8d7f0ab':'#b8c5e051';
+      c.beginPath();c.arc(star.x*w,star.y*h,star.r,0,Math.PI*2);c.fill();
+    }
+    const halo=c.createRadialGradient(cx,cy,R*.94,cx,cy,R*1.35);
+    halo.addColorStop(0,'#72bdf566');halo.addColorStop(.18,'#66c5ff46');halo.addColorStop(.40,'#3979ba22');halo.addColorStop(1,'#23467300');
+    c.fillStyle=halo;c.beginPath();c.arc(cx,cy,R*1.35,0,Math.PI*2);c.fill();
+  }
+  drawOrbit(){
+    const c=this.ctx,{cx,cy,radius:R}=this,opacity=this.flightOrbit??Number(this.orbit);
+    if(opacity<=0)return;
+    c.save();c.globalAlpha=opacity;c.translate(cx,cy);c.rotate(-.29);
+    for(const [scale, color] of [[1.14,'#add6f34c'],[1.27,'#799bbc55'],[1.55,'#8baace23']]){
+      c.beginPath();c.ellipse(0,0,R*scale,R*scale*.72,0,0,Math.PI*2);
+      c.lineWidth=.85;c.strokeStyle=color;c.stroke();
+    }
+    const a=5.1,x=R*1.55*Math.cos(a),y=R*1.55*.72*Math.sin(a);
+    c.beginPath();c.arc(x,y,3,0,Math.PI*2);c.fillStyle='#ffd2a5';c.shadowColor='#ffab73';c.shadowBlur=15;c.fill();
+    c.restore();
+  }
   persistCamera(){
-    if(!this.ua)return;
+    if(!this.ua||this.cameraFlight)return;
     const level=this.flat?((this.bounds[2]-this.bounds[0])<5?3:2):(this.zoom>=1.5?1:0);
     const levelChanged=uaState.scale<4&&uaState.scale!==level;
     if(levelChanged){this.semanticRefresh=true;uaState.scale=level;document.querySelectorAll('[data-ua-scale]').forEach(b=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',String(Number(b.dataset.uaScale)===level));});}
     const snapshot=catalogCameraSnapshot(this),token=catalogCameraToken(snapshot);if(token===this.lastCameraToken)return;
     this.lastCameraToken=token;uaState.camera=snapshot;clearTimeout(this.cameraTimer);this.cameraTimer=setTimeout(()=>{if(this.destroyed||state.view!=='atlas'||state.drawer)return;history.replaceState(null,'',uaURL());if(uaState.scope==='viewport'||this.semanticRefresh){this.semanticRefresh=false;uaRefreshData();}},220);
   }
+  drawFlightTarget(){
+    const destination=atlasFlight&&uaRecord(atlasFlight.route.id);
+    if(!destination?.mapped)return;
+    const p=this.project(destination.lon,destination.lat),c=this.ctx;
+    if(p.z<=0||p.x<18||p.x>this.w-18||p.y<18||p.y>this.h-18)return;
+    c.save();c.translate(p.x,p.y);c.strokeStyle='#ffd2a5';c.lineWidth=1.3;
+    c.beginPath();
+    for(let i=0;i<4;i++){
+      const a=i*Math.PI/2+Math.PI/8;
+      c.arc(0,0,15,a,a+Math.PI/4);c.moveTo(15*Math.cos(a+Math.PI/2),15*Math.sin(a+Math.PI/2));
+    }
+    c.stroke();c.fillStyle='#ffe0b9';c.shadowColor='#ff915f';c.shadowBlur=9;
+    c.beginPath();c.arc(0,0,3,0,Math.PI*2);c.fill();c.restore();
+  }
   draw(){
     if(window.ATLAS_BOOTSTRAPPING||!this.w||!this.h)return;
     const c=this.ctx,w=this.w,h=this.h;c.setTransform(this.dpr,0,0,this.dpr,0,0);this.prepare();
     c.fillStyle='#08121c';c.fillRect(0,0,w,h);
     const R=this.radius;
-    if(!this.flat){const glow=c.createRadialGradient(this.cx,this.cy,R*.94,this.cx,this.cy,R*1.13);glow.addColorStop(0,'#63d5c744');glow.addColorStop(.32,'#3c9eae36');glow.addColorStop(.7,'#194b6415');glow.addColorStop(1,'#153c5000');c.fillStyle=glow;c.beginPath();c.arc(this.cx,this.cy,R*1.13,0,Math.PI*2);c.fill();}
+    if(!this.flat){this.drawSpace();this.drawOrbit();const glow=c.createRadialGradient(this.cx,this.cy,R*.94,this.cx,this.cy,R*1.13);glow.addColorStop(0,'#63d5c744');glow.addColorStop(.32,'#3c9eae36');glow.addColorStop(.7,'#194b6415');glow.addColorStop(1,'#153c5000');c.fillStyle=glow;c.beginPath();c.arc(this.cx,this.cy,R*1.13,0,Math.PI*2);c.fill();}
     const terrain=AtlasTerrain.paint(this);
     if(!terrain){c.fillStyle='#0b2029';if(this.flat)c.fillRect(0,0,w,h);else{c.beginPath();c.arc(this.cx,this.cy,R,0,Math.PI*2);c.fill();}}
     c.save();if(!this.flat){c.beginPath();c.arc(this.cx,this.cy,R,0,Math.PI*2);c.clip();}
@@ -88,8 +173,9 @@ class UnifiedAtlasMap extends CatalogMap {
     }
     c.restore();
     if(!this.flat){const rim=c.createRadialGradient(this.cx,this.cy,R*.82,this.cx,this.cy,R);rim.addColorStop(0,'#4bafc000');rim.addColorStop(.8,'#4bafc00b');rim.addColorStop(1,'#70d4d536');c.fillStyle=rim;c.beginPath();c.arc(this.cx,this.cy,R,0,Math.PI*2);c.fill();c.strokeStyle='#8ce6dd3b';c.lineWidth=.8;c.stroke();}
-    const rect=this.canvas.getBoundingClientRect();this.labelExclusions=[...this.canvas.parentElement.querySelectorAll('.ua-map-legend,.ua-map-buttons,.ua-coordinate,.ua-layer-control,.ua-context-status,.ua-scales')].map(el=>{const b=el.getBoundingClientRect();return {x:b.x-rect.x,y:b.y-rect.y,w:b.width,h:b.height};});
-    this.drawMarkers();if(this.flat&&this.labels)this.drawPlaces();
+    const rect=this.canvas.getBoundingClientRect();this.labelExclusions=[...this.canvas.parentElement.querySelectorAll('.ua-map-legend,.ua-map-buttons,.ua-coordinate,.ua-layer-control,.ua-context-status,.flight-intro')].map(el=>{const b=el.getBoundingClientRect();return {x:b.x-rect.x,y:b.y-rect.y,w:b.width,h:b.height};});
+    this.drawMarkers();if(this.flat&&this.labels)this.drawPlaces();this.drawFlightTarget();
+    if(this.cameraFlight)return;
     const signature=JSON.stringify([this.snapshot(),w,h]);if(signature!==this.lastCameraSignature){this.lastCameraSignature=signature;document.dispatchEvent(new CustomEvent('atlas-camera-change',{detail:this}));}
   }
   drawMarkers(){
@@ -147,7 +233,29 @@ class UnifiedAtlasMap extends CatalogMap {
     return nearest;
   }
   pointerMove(e){if(this.drag){ResearchMap.prototype.pointerMove.call(this,e);return;}const hit=this.hitGroup(e);this.canvas.style.cursor=hit?'pointer':'grab';if(hit)showTip(e.clientX,e.clientY,`<b>${esc(hit.sites.length>1?uaClusterTitle(hit.sites):hit.representative.name)}</b><br>${hit.sites.length} independent source record${hit.sites.length===1?'':'s'}<br><small>Click to inspect without moving the map</small>`);else hideTip();}
-  pointerUp(e){if(!this.drag)return;const moved=this.drag.moved;this.drag=null;if(moved)return;const hit=this.hitGroup(e);if(!hit)return;hideTip();uaRemember();if(hit.sites.length===1)uaSelect(hit.sites[0].id);else{uaState.members=uaSort(hit.sites).map(r=>r.id);$('#ua-cluster-members').innerHTML=uaMembersHTML();$('#ua-cluster-members button')?.focus({preventScroll:true});}}
+  pointerUp(e){
+    if(!this.drag)return;
+    const moved=this.drag.moved;this.drag=null;
+    const hit=moved?null:this.hitGroup(e), previous=uaLastMarkerPick;
+    const id=hit?.representative.id, level=uaState.scale, time=performance.now();
+    const camera=catalogCameraToken(this.snapshot());
+    uaLastMarkerPick=hit?{id,level,time,camera,x:e.clientX,y:e.clientY}:null;
+    if(!hit)return;
+    hideTip();
+    // A single selection may rebuild the canvas, so track the two picks across mounts.
+    if(previous?.id===id&&previous.level===level&&previous.camera===camera&&time-previous.time<420&&Math.hypot(previous.x-e.clientX,previous.y-e.clientY)<16){
+      uaLastMarkerPick=null;
+      uaGo({selected:id,scale:level>=3?4:level>=2?3:2,camera:null,sceneCamera:null,mode:'3d'});
+      $('#ua-map')?.focus({preventScroll:true});return;
+    }
+    uaRemember();
+    if(hit.sites.length===1)uaSelect(id);
+    else {
+      uaState.members=uaSort(hit.sites).map(r=>r.id);
+      $('#ua-cluster-members').innerHTML=uaMembersHTML();
+      $('#ua-cluster-members button')?.focus({preventScroll:true});
+    }
+  }
   drawContext(){
     if(!uaContext||this.bounds[2]-this.bounds[0]>3)return;const c=this.ctx;
     for(const f of uaContextNearby(uaRecord(uaState.selected))){const tags=f.tags;if(tags.building&&!uaState.layers.buildings||tags.highway&&!uaState.layers.roads||tags.power&&!uaState.layers.power||tags.telecom&&!uaState.layers.telecom)continue;const color=tags.power?'#c6a0efaa':tags.highway?'#6e89967a':tags.waterway?'#368aab90':'#86acb18a';this.path(f.line,color,tags.power?1.6:tags.highway?.9:.8,tags.building&&f.geometry?'#40656e40':null);if(f.line.length===1){const p=this.project(f.lon,f.lat);c.strokeStyle=color;c.beginPath();c.arc(p.x,p.y,4,0,Math.PI*2);c.stroke();}}

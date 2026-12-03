@@ -3563,6 +3563,298 @@ body.ui-atlas-active {
     min-height:120px
   }
 }
+
+/* The flight controls and section viewer share the atlas viewport at every scale. */
+.ui-editorial-atlas {
+  --flight-accent: #ffd2a5;
+  --flight-text: #eef4f7;
+  --flight-muted: #a7b9c9;
+  --flight-line: #b7dafa29;
+  --flight-bg: #080f1c;
+}
+
+.flight-kicker, .flight-dock-title, .flight-section-caption {
+  font: 600 .72rem/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  text-transform: uppercase;
+  letter-spacing: .14em;
+}
+.flight-signal {
+  display: inline-block;
+  flex: 0 0 auto;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--flight-accent);
+  box-shadow: 0 0 12px #ff946578;
+}
+.flight-primary {
+  min-height: 44px;
+  border: 1px solid var(--flight-accent);
+  border-radius: 4px;
+  padding: .65rem 1rem;
+  background: var(--flight-accent);
+  color: #141721;
+  font: 700 .88rem/1.15 system-ui, sans-serif;
+  cursor: pointer;
+}
+.flight-primary:hover { background: #ffe5ce; border-color: #ffe5ce; }
+.flight-link, .flight-dock button, .flight-cutaway-tools button {
+  min-height: 36px;
+  color: var(--flight-text);
+  background: none;
+  border: 0;
+  font: 600 .8rem/1.25 system-ui, sans-serif;
+  cursor: pointer;
+}
+.flight-link:hover, .flight-dock button:hover { color: var(--flight-accent); }
+.flight-dock {
+  background: var(--flight-bg);
+  padding: .5rem 1.15rem .65rem;
+  border-top: 1px solid var(--flight-line);
+  min-width: 0;
+}
+.flight-dock-head, .flight-dock-title, .flight-dock-actions {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+}
+.flight-dock-head { justify-content: space-between; gap: .9rem; }
+.flight-dock-title { color: var(--flight-muted); }
+.flight-dock-actions button { min-height: 30px; padding: 3px 8px; }
+.flight-depth {
+  display: flex;
+  min-width: 0;
+  position: relative;
+}
+.flight-depth::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 3%;
+  right: 3%;
+  height: 1px;
+  background: #91a8ba48;
+}
+.flight-depth button {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 0 2px 2px;
+  min-height: 44px;
+  display: grid;
+  justify-items: center;
+  grid-template-rows: 17px 1fr;
+  align-items: center;
+  white-space: nowrap;
+}
+.flight-depth button i {
+  width: 7px;
+  height: 7px;
+  border: 1px solid #aebfcb;
+  background: var(--flight-bg);
+  border-radius: 50%;
+}
+.flight-depth button[aria-current] { color: var(--flight-accent); }
+.flight-depth button[aria-current] i {
+  width: 9px;
+  height: 9px;
+  background: var(--flight-accent);
+  border-color: var(--flight-accent);
+  box-shadow: 0 0 0 3px #ffd2a521, 0 0 13px #ffd2a557;
+}
+.flight-depth button:disabled { cursor: default; opacity: .48; }
+.flight-depth button:disabled:hover { color: var(--flight-text); }
+.flight-dock button:focus-visible, .flight-primary:focus-visible, .flight-link:focus-visible,
+.flight-cutaway-tools button:focus-visible, .flight-zones button:focus-visible,
+.flight-picker button:focus-visible {
+  outline: 2px solid #a8e7ff;
+  outline-offset: -2px;
+}
+
+.ui-editorial-atlas.flight-orbit .ua-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(0, .35fr);
+  grid-template-rows: auto auto;
+}
+.ui-editorial-atlas.flight-orbit .ua-map-column { grid-area: 1 / 1 / 2 / -1; min-width: 0; }
+.ui-editorial-atlas.flight-orbit .ua-rail { grid-area: 2 / 2; max-height: none; }
+.ui-editorial-atlas.flight-orbit .ua-kpis { grid-area: 2 / 1; align-self: start; }
+.ui-editorial-atlas.flight-orbit .ua-map-panel:not(.ua-expanded),
+.ui-editorial-atlas.flight-inside .ua-map-panel {
+  height: auto;
+  background: #070d18;
+  border: 1px solid var(--flight-line);
+  border-radius: 10px;
+  overflow: clip;
+}
+.ui-editorial-atlas.flight-orbit .ua-map-head,
+.ui-editorial-atlas.flight-inside .ua-map-head {
+  position: relative;
+  inset: auto;
+  gap: .5rem;
+  color: var(--flight-text);
+  padding: .65rem 1.2rem;
+  background: #080f1c;
+  border-bottom: 1px solid var(--flight-line);
+}
+.ui-editorial-atlas.flight-orbit .ua-map-head h2, .ui-editorial-atlas.flight-inside .ua-map-head h2 { font: 600 .82rem/1.3 system-ui, sans-serif; letter-spacing: .03em; }
+.ui-editorial-atlas.flight-orbit .ua-map-head p, .ui-editorial-atlas.flight-inside .ua-map-head p { font: .72rem/1.3 system-ui, sans-serif; color: var(--flight-muted); }
+.ui-editorial-atlas.flight-orbit .ua-map-panel:not(.ua-expanded) .ua-map-stage {
+  flex: 0 0 auto;
+  height: clamp(410px, 62svh, 720px);
+  min-height: 0;
+  background: #070c18;
+}
+.ui-editorial-atlas.flight-orbit .ua-layer-control { top: .7rem; }
+.ui-editorial-atlas.flight-orbit .ua-map-stage::after { box-shadow: inset 0 0 55px #050a1687; }
+.ui-editorial-atlas.flight-orbit .ua-map-legend { display: none; }
+.ui-editorial-atlas.flight-orbit .ua-coordinate { color: #b0bfce; }
+.ui-editorial-atlas.flight-orbit .ua-intro.flight-intro {
+  position: absolute;
+  inset: auto auto 50% 5%;
+  transform: translateY(48%);
+  z-index: 3;
+  display: block;
+  width: min(41%, 500px);
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  pointer-events: none;
+}
+.flight-intro .flight-kicker { color: var(--flight-accent); display: flex; align-items: center; gap: .6rem; }
+.ui-editorial-atlas.flight-orbit .flight-intro h1 {
+  font: 400 clamp(44px, 5.7vw, 106px)/.93 Georgia, "Times New Roman", serif;
+  letter-spacing: -.065em;
+  color: #f0f3f4;
+  margin: .75rem 0 1.2rem;
+  text-wrap: nowrap;
+}
+.flight-intro h1 em { font-weight: 400; color: var(--flight-accent); }
+.ui-editorial-atlas.flight-orbit .flight-intro p {
+  max-width: 28ch;
+  font: 400 clamp(.95rem, 1.35vw, 1.15rem)/1.5 system-ui, sans-serif;
+  color: #b9cad8;
+  margin: 0 0 1.15rem;
+}
+.flight-entry { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem .85rem; }
+.flight-entry button { pointer-events: auto; }
+.ui-editorial-atlas .ua-map-stage { isolation: isolate; }
+.ua-map-stage > .flight-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+}
+.flight-enter { position: absolute; z-index: 4; left: .85rem; top: 3.65rem; }
+.flight-moving { cursor: progress; }
+.flight-picker > p { font-size: 1rem; line-height: 1.55; }
+.flight-picker > button {
+  width: 100%;
+  margin: 0 0 .75rem;
+  padding: 1rem 1.1rem;
+  text-align: left;
+  border: 1px solid #9ed5e447;
+  border-radius: 6px;
+  background: linear-gradient(110deg, #1d303e, #0b1821);
+  color: #edf5f9;
+  display: grid;
+  gap: .36rem;
+  cursor: pointer;
+}
+.flight-picker > button:hover { border-color: #ffd2a5; }
+.flight-picker button span { color: #ffd2a5; font: .72rem/1.4 ui-monospace, monospace; }
+.flight-picker button strong { font: 400 1.6rem/1.15 Georgia, serif; }
+.flight-picker button small { font: .86rem/1.45 system-ui, sans-serif; color: #bacad5; }
+
+.ui-editorial-atlas.flight-inside .flight-interior-stage { flex: 0 0 auto; height: clamp(340px, 48svh, 610px); }
+.flight-cutaway-tools {
+  position: absolute;
+  z-index: 3;
+  top: .8rem;
+  left: .8rem;
+  display: flex;
+  gap: .15rem;
+  padding: .2rem;
+  border: 1px solid var(--flight-line);
+  border-radius: 5px;
+  background: #080f1cee;
+}
+.flight-cutaway-tools button { padding: .1rem .7rem; }
+.flight-cutaway-tools button[aria-pressed="true"] { background: #ffd2a526; color: var(--flight-accent); border-radius: 3px; }
+.flight-section-caption { position: absolute; bottom: 1rem; left: 1rem; color: var(--flight-muted); pointer-events: none; }
+.flight-interior-rail {
+  padding: 1.1rem 1.15rem;
+  background: linear-gradient(145deg, #111e2b, #0a1620);
+  border: 1px solid var(--flight-line);
+  border-radius: 8px;
+}
+.ui-editorial-atlas .flight-interior-rail .flight-kicker { color: var(--flight-accent); font-size: .73rem; }
+.ui-editorial-atlas .flight-interior-rail h2 { font-size: clamp(24px, 2.4vw, 39px); margin-block: .6rem; }
+.ui-editorial-atlas .flight-interior-rail p { color: #c1d1dc; font-size: .94rem; line-height: 1.55; }
+.flight-zones { display: grid; gap: .25rem; margin-block: 1rem .65rem; }
+.flight-zones button {
+  display: flex;
+  min-height: 36px;
+  gap: .7rem;
+  align-items: center;
+  padding: .3rem .55rem;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font: 600 .85rem/1.3 system-ui, sans-serif;
+  color: #e2edf4;
+  text-align: left;
+  cursor: pointer;
+}
+.flight-zones button:hover, .flight-zones button[aria-pressed="true"] { background: #afd8fa12; border-color: var(--flight-line); }
+.flight-zones i { width: 8px; height: 8px; border-radius: 50%; background: var(--zone-color); }
+.flight-interior-sources { display: grid; gap: .5rem; border-top: 1px solid var(--flight-line); padding-top: .75rem; font-size: .85rem; }
+.flight-video-cover, .flight-video { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; border: 0; }
+.flight-video-cover {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: .8rem;
+  color: var(--flight-text);
+  background: radial-gradient(ellipse at center, #0c202bd6 0%, #080f1b8c 36%, transparent 76%);
+}
+.flight-video-cover strong { font: 400 clamp(32px, 6vw, 84px)/1 Georgia, serif; letter-spacing: -.06em; }
+.flight-video-cover .flight-kicker { color: var(--flight-accent); }
+
+@media (max-width: 840px) {
+  .ui-editorial-atlas.flight-orbit .ua-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; }
+  .ui-editorial-atlas.flight-orbit .ua-rail, .ui-editorial-atlas.flight-orbit .ua-kpis { grid-area: auto; }
+}
+@media (max-width: 680px) {
+  .ui-editorial-atlas.flight-orbit .ua-map-panel:not(.ua-expanded) .ua-map-stage { height: clamp(460px, 59svh, 560px); }
+  .ui-editorial-atlas.flight-orbit .ua-intro.flight-intro { width: calc(100% - 2rem); inset: auto 1rem 3.35rem; transform: none; }
+  .ui-editorial-atlas.flight-orbit .flight-intro h1 { font-size: clamp(42px, 10.5vw, 66px); margin: .4rem 0 .65rem; }
+  .ui-editorial-atlas.flight-orbit .flight-intro p { margin-bottom: .75rem; }
+  .flight-dock { padding-inline: .5rem; }
+  .flight-dock-title { max-width: 34%; }
+  .flight-depth button { font-size: clamp(.55rem, 2.25vw, .74rem); }
+  .flight-dock-title { font-size: .62rem; }
+  .flight-dock-actions { gap: .2rem; }
+  .flight-dock-actions button { padding-inline: .3rem; font-size: .73rem; }
+  .flight-enter { left: .6rem; top: 3.3rem; min-height: 34px; padding: .48rem .6rem; font-size: .71rem; }
+}
+
+.ui-editorial-atlas.flight-orbit .ua-map-attribution,
+.ui-editorial-atlas.flight-inside .ua-map-attribution { padding: .5rem .85rem; font-size: .68rem; }
+.ui-editorial-atlas.flight-orbit .ua-map-attribution > span,
+.ui-editorial-atlas.flight-inside .ua-map-attribution > span { font-size: inherit; }
+@media (max-width: 420px) {
+  .ui-editorial-atlas.flight-orbit .ua-map-attribution,
+  .ui-editorial-atlas.flight-inside .ua-map-attribution { flex-wrap: wrap; gap: .15rem .5rem; }
+  .ui-editorial-atlas.flight-inside .flight-cutaway-tools button { padding-inline: .5rem; }
+}
+
+@media (min-width: 1360px) and (min-height: 851px) {
+  .ui-editorial-atlas.ui-physical-view:not(.flight-inside) .ua-map-panel:not(.ua-expanded) {
+    height: calc(var(--ua-map-height) + 54px);
+  }
+}
 </style></head>
 <body>
 <a class="skip" href="#content">Skip to content</a>
@@ -4300,7 +4592,7 @@ class ResearchMap {
         this.lon += dl * .14; this.lat += da * .14; this.zoom += dz * .14; this.dirty = true;
         if (Math.abs(dl) + Math.abs(da) + Math.abs(dz) < .03) { Object.assign(this, this.target); this.target = null; }
       }
-      if (this.dirty) { this.draw(); this.dirty = false; }
+      if (this.dirty && !this.cameraFlight) { this.draw(); this.dirty = false; }
       // RAF is only alive while this one visible map exists; no background animation.
       this.raf = requestAnimationFrame(this.frame);
     };
@@ -8244,7 +8536,7 @@ function uaURL(){
   if(s.camera)p.set('camera',catalogCameraToken(s.camera));if(s.sceneCamera)p.set('sceneCamera',JSON.stringify(s.sceneCamera));
   p.set('layers',Object.keys(s.layers).filter(k=>s.layers[k]).join(','));return '#atlas?'+p;
 }
-function uaRemember(){if(globe?.ua){if(globe instanceof ResearchMap)uaState.camera=catalogCameraSnapshot(globe);else if(globe.snapshot)uaState.sceneCamera=globe.snapshot();}}
+function uaRemember(){if(globe?.ua){if(globe instanceof ResearchMap){if(!globe.cameraFlight)uaState.camera=catalogCameraSnapshot(globe);}else if(globe.snapshot)uaState.sceneCamera=globe.snapshot();}}
 function uaGo(patch={},replace=false){
   clearTimeout(uaInputTimer);closeDrawer();closeSearch();if(state.tour>=0)endTour();uaRemember();
   if('selected' in patch&&patch.selected!==uaState.selected){uaState.feature=null;uaState.scene=null;uaState.sceneCamera=null;uaState.members=[];}
@@ -8438,14 +8730,14 @@ const AtlasTerrain = (() => {
       const ocean = b > r * 1.12 && b > g * 1.02,
         relief = (r * 0.27 + g * 0.58 + b * 0.15) / 255;
       if (ocean) {
-        pixels[j] = 5;
-        pixels[j + 1] = 13 + relief * 4;
-        pixels[j + 2] = 23 + relief * 6;
+        pixels[j] = 8;
+        pixels[j + 1] = 20 + relief * 11;
+        pixels[j + 2] = 37 + relief * 22;
       } else {
         const v = Math.pow(relief, 2.1);
-        pixels[j] = 5 + v * 12;
-        pixels[j + 1] = 16 + v * 23;
-        pixels[j + 2] = 26 + v * 28;
+        pixels[j] = 12 + v * 47;
+        pixels[j + 1] = 29 + v * 46;
+        pixels[j + 2] = 40 + v * 43;
       }
     }
 
@@ -8465,7 +8757,7 @@ const AtlasTerrain = (() => {
   function paint(map) {
     load();
     if (!pixels) return false;
-    const quality = map.drag ? 0.55 : 0.9;
+    const quality = map.drag || map.cameraFlight ? 0.55 : 0.9;
     const w = Math.max(1, Math.round(map.w * quality)),
       h = Math.max(1, Math.round(map.h * quality));
     const key = JSON.stringify([
@@ -8475,6 +8767,7 @@ const AtlasTerrain = (() => {
       map.lat,
       map.lon,
       map.zoom,
+      map.cx, map.cy, map.radius,
       map.bounds,
     ]);
     if (map.terrainKey !== key) {
@@ -8612,11 +8905,12 @@ function uaContextSource(){
   const r=uaRecord(uaState.selected),capture=uaCaptureFor(r);openDrawer('atlas-context-source');$('#drawer-type').textContent='MAP SOURCES & COVERAGE';
   $('#drawer-content').innerHTML=`<h1>A source for the physical world.</h1>${uaImageSource(globe?.manifest)}<p>${esc(UA_CONTEXT_INDEX.policy||'Native map geometry is independent of project evidence.')}</p><dl class="ua-facts"><div><dt>Global captured context</dt><dd>${fmt(UA_CONTEXT_INDEX.feature_count||0)} native map features</dd></div><div><dt>Published anchor locations</dt><dd>${fmt(UA_CONTEXT_INDEX.anchor_count||0)}</dd></div><div><dt>Countries / territories</dt><dd>${esc((UA_CONTEXT_INDEX.countries||[]).join(', '))}</dd></div><div><dt>Capture date</dt><dd>${esc(UA_CONTEXT_INDEX.captured_at?.slice(0,10)||'Not supplied')}</dd></div><div><dt>License</dt><dd>${catalogLink('https://www.openstreetmap.org/copyright','ODbL · OpenStreetMap contributors')}</dd></div></dl><button class="btn" data-ua-context-index>Export complete context manifest ↓</button><h2>Independent source layers</h2><p>Natural Earth supplies generalized global reference geography. Native OpenStreetMap context supplies captured buildings, roads, power and telecommunications tags around published compute locations. Live street tiles are optional and are loaded only for the visible map. No route establishes a facility’s utility service or fiber connection.</p>${capture?`<h2>Selected location capture</h2><p>${fmt(capture.feature_count)} native objects in this bounded source batch. OSM database timestamp: ${esc(capture.osm_base)}.</p><pre class="ua-source-code">${esc(capture.query)}</pre><p class="ua-source-code">SHA-256: ${esc(capture.response_sha256)}</p><button class="btn" data-ua-context-export>Export this native capture ↓</button>`:'<p>No bounded context capture matches this selected record. Its native footprint, if supplied, remains available.</p>'}<h2>Geometry and identity</h2><p>Building outlines, tagged heights, power voltage and source edit dates retain their native meanings. Features around a compute anchor are mapped surroundings, not an inferred campus inventory. Licensed aerial scenes and reviewed roof interpretations keep their own provenance.</p>`;
 }
+let uaLastMarkerPick = null;
 class UnifiedAtlasMap extends CatalogMap {
   constructor(canvas){
-    super(canvas);this.ua=true;this.skipCatalogSave=true;this.scope={sites:uaRows(false).filter(r=>r.mapped),bounds:[-180,-80,180,80]};this.labels=uaState.layers.labels;this.level=uaState.scale;this.markerLabels=[];
-    const selected=uaRecord(uaState.selected),center=uaState.region==='All'?(uaState.scale===1?[39,-43]:[24,20]):(catalogCameras[uaState.region]||catalogCameras.All);
-    Object.assign(this,{flat:uaState.scale>=2,lat:center[0],lon:center[1],zoom:uaState.scale===1?1.7:1});
+    super(canvas);this.ua=true;this.skipCatalogSave=true;this.scope={sites:uaRows(false).filter(r=>r.mapped),bounds:[-180,-80,180,80]};this.labels=uaState.layers.labels;this.level=uaState.scale;this.orbit=uaState.orbit;this.markerLabels=[];
+    const selected=uaRecord(uaState.selected),center=this.orbit?[38,-45]:uaState.region==='All'?(uaState.scale===1?[39,-43]:[24,20]):(catalogCameras[uaState.region]||catalogCameras.All);
+    Object.assign(this,{flat:uaState.scale>=2,lat:center[0],lon:center[1],zoom:this.orbit?.72:uaState.scale===1?1.7:1});
     if(uaState.camera)Object.assign(this,{...uaState.camera,bounds:[...uaState.camera.bounds]});
     else if(this.flat){const span=uaState.scale===2?18:uaState.scale===3?1.6:.035;if(selected?.mapped)this.bounds=[selected.lon-span/2,Math.max(-80,selected.lat-span*.3),selected.lon+span/2,Math.min(80,selected.lat+span*.3)];else this.bounds=uaFitBounds(this.scope.sites,null,.7,.5);}
     this.scope.sites=uaRows().filter(r=>r.mapped);this.dirty=true;this.tiles=new Map();
@@ -8625,20 +8919,104 @@ class UnifiedAtlasMap extends CatalogMap {
   }
   destroy(){clearTimeout(this.cameraTimer);this.skipCatalogSave=true;super.destroy();}
   markCustom(){}
+  prepare(){
+    super.prepare();
+    if(this.flat)return;
+    const orbit=this.flightOrbit??Number(this.orbit);
+    const small=this.w<620;
+    this.cx+=(this.w*(small?.52:.69)-this.cx)*orbit;
+    this.cy+=(this.h*(small?.24:.49)-this.cy)*orbit;
+    const orbitRadius=Math.min(this.w*(small?.41:.28),this.h*(small?.38:.63));
+    this.radius+=(orbitRadius*this.zoom-this.radius)*orbit;
+  }
+  cameraZoom(factor,event){
+    if(factor>1&&this.orbit&&this.zoom*factor>=.87){
+      uaGo({orbit:false,scale:0,camera:atlasOrbitCamera(this.lat,this.lon,Math.min(1.42,Math.max(.94,this.zoom*factor)))});
+      $('#ua-map')?.focus({preventScroll:true});return;
+    }
+    if(factor>1&&!this.flat&&this.zoom*factor>2.8){
+      this.prepare();
+      const bounds=this.canvas.getBoundingClientRect();
+      let lat=this.lat,lon=this.lon;
+      if(event){
+        const x=(event.clientX-bounds.left-this.cx)/this.radius,y=(this.cy-event.clientY+bounds.top)/this.radius;
+        const distance=x*x+y*y;
+        if(distance<1){
+          const z=Math.sqrt(1-distance);
+          lat=Math.asin(y*this.cl0+z*this.sl0)/geographicRadians;
+          lon+=Math.atan2(x,z*this.cl0-y*this.sl0)/geographicRadians;
+        }
+      }
+      uaGo({scale:2,scope:'viewport',camera:atlasLocalCamera({lat,lon},25,15),sceneCamera:null});
+      $('#ua-map')?.focus({preventScroll:true});return;
+    }
+    if(factor<1&&this.flat&&(this.bounds[2]-this.bounds[0])/factor>170){
+      const lat=(this.bounds[1]+this.bounds[3])/2,lon=(this.bounds[0]+this.bounds[2])/2;
+      uaGo({scale:1,camera:atlasOrbitCamera(lat,lon,2.1),scope:'geography'});
+      $('#ua-map')?.focus({preventScroll:true});return;
+    }
+    const selected=uaRecord(uaState.selected);
+    if(factor>1&&this.flat&&selected?.mapped&&(this.bounds[2]-this.bounds[0])/factor<.11){
+      this.prepare();const p=this.project(selected.lon,selected.lat),box=this.canvas.getBoundingClientRect();
+      if(p.x>0&&p.x<this.w&&p.y>0&&p.y<this.h&&(!event||Math.hypot(event.clientX-box.left-p.x,event.clientY-box.top-p.y)<100)){
+        uaGo({scale:4,camera:null,sceneCamera:null,mode:'3d'});$('#ua-map')?.focus({preventScroll:true});return;
+      }
+    }
+    super.cameraZoom(factor,event);
+  }
+  drawSpace(){
+    const c=this.ctx,{w,h,cx,cy,radius:R}=this;
+    const sky=c.createRadialGradient(cx,cy,R*.25,cx,cy,Math.max(w,h)*.72);
+    sky.addColorStop(0,'#1a2c46');sky.addColorStop(.52,'#0b1425');sky.addColorStop(1,'#060912');
+    c.fillStyle=sky;c.fillRect(0,0,w,h);
+    for(const [i,star] of this.stars.entries()){
+      c.fillStyle=i%13===0?'#b8d7f0ab':'#b8c5e051';
+      c.beginPath();c.arc(star.x*w,star.y*h,star.r,0,Math.PI*2);c.fill();
+    }
+    const halo=c.createRadialGradient(cx,cy,R*.94,cx,cy,R*1.35);
+    halo.addColorStop(0,'#72bdf566');halo.addColorStop(.18,'#66c5ff46');halo.addColorStop(.40,'#3979ba22');halo.addColorStop(1,'#23467300');
+    c.fillStyle=halo;c.beginPath();c.arc(cx,cy,R*1.35,0,Math.PI*2);c.fill();
+  }
+  drawOrbit(){
+    const c=this.ctx,{cx,cy,radius:R}=this,opacity=this.flightOrbit??Number(this.orbit);
+    if(opacity<=0)return;
+    c.save();c.globalAlpha=opacity;c.translate(cx,cy);c.rotate(-.29);
+    for(const [scale, color] of [[1.14,'#add6f34c'],[1.27,'#799bbc55'],[1.55,'#8baace23']]){
+      c.beginPath();c.ellipse(0,0,R*scale,R*scale*.72,0,0,Math.PI*2);
+      c.lineWidth=.85;c.strokeStyle=color;c.stroke();
+    }
+    const a=5.1,x=R*1.55*Math.cos(a),y=R*1.55*.72*Math.sin(a);
+    c.beginPath();c.arc(x,y,3,0,Math.PI*2);c.fillStyle='#ffd2a5';c.shadowColor='#ffab73';c.shadowBlur=15;c.fill();
+    c.restore();
+  }
   persistCamera(){
-    if(!this.ua)return;
+    if(!this.ua||this.cameraFlight)return;
     const level=this.flat?((this.bounds[2]-this.bounds[0])<5?3:2):(this.zoom>=1.5?1:0);
     const levelChanged=uaState.scale<4&&uaState.scale!==level;
     if(levelChanged){this.semanticRefresh=true;uaState.scale=level;document.querySelectorAll('[data-ua-scale]').forEach(b=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',String(Number(b.dataset.uaScale)===level));});}
     const snapshot=catalogCameraSnapshot(this),token=catalogCameraToken(snapshot);if(token===this.lastCameraToken)return;
     this.lastCameraToken=token;uaState.camera=snapshot;clearTimeout(this.cameraTimer);this.cameraTimer=setTimeout(()=>{if(this.destroyed||state.view!=='atlas'||state.drawer)return;history.replaceState(null,'',uaURL());if(uaState.scope==='viewport'||this.semanticRefresh){this.semanticRefresh=false;uaRefreshData();}},220);
   }
+  drawFlightTarget(){
+    const destination=atlasFlight&&uaRecord(atlasFlight.route.id);
+    if(!destination?.mapped)return;
+    const p=this.project(destination.lon,destination.lat),c=this.ctx;
+    if(p.z<=0||p.x<18||p.x>this.w-18||p.y<18||p.y>this.h-18)return;
+    c.save();c.translate(p.x,p.y);c.strokeStyle='#ffd2a5';c.lineWidth=1.3;
+    c.beginPath();
+    for(let i=0;i<4;i++){
+      const a=i*Math.PI/2+Math.PI/8;
+      c.arc(0,0,15,a,a+Math.PI/4);c.moveTo(15*Math.cos(a+Math.PI/2),15*Math.sin(a+Math.PI/2));
+    }
+    c.stroke();c.fillStyle='#ffe0b9';c.shadowColor='#ff915f';c.shadowBlur=9;
+    c.beginPath();c.arc(0,0,3,0,Math.PI*2);c.fill();c.restore();
+  }
   draw(){
     if(window.ATLAS_BOOTSTRAPPING||!this.w||!this.h)return;
     const c=this.ctx,w=this.w,h=this.h;c.setTransform(this.dpr,0,0,this.dpr,0,0);this.prepare();
     c.fillStyle='#08121c';c.fillRect(0,0,w,h);
     const R=this.radius;
-    if(!this.flat){const glow=c.createRadialGradient(this.cx,this.cy,R*.94,this.cx,this.cy,R*1.13);glow.addColorStop(0,'#63d5c744');glow.addColorStop(.32,'#3c9eae36');glow.addColorStop(.7,'#194b6415');glow.addColorStop(1,'#153c5000');c.fillStyle=glow;c.beginPath();c.arc(this.cx,this.cy,R*1.13,0,Math.PI*2);c.fill();}
+    if(!this.flat){this.drawSpace();this.drawOrbit();const glow=c.createRadialGradient(this.cx,this.cy,R*.94,this.cx,this.cy,R*1.13);glow.addColorStop(0,'#63d5c744');glow.addColorStop(.32,'#3c9eae36');glow.addColorStop(.7,'#194b6415');glow.addColorStop(1,'#153c5000');c.fillStyle=glow;c.beginPath();c.arc(this.cx,this.cy,R*1.13,0,Math.PI*2);c.fill();}
     const terrain=AtlasTerrain.paint(this);
     if(!terrain){c.fillStyle='#0b2029';if(this.flat)c.fillRect(0,0,w,h);else{c.beginPath();c.arc(this.cx,this.cy,R,0,Math.PI*2);c.fill();}}
     c.save();if(!this.flat){c.beginPath();c.arc(this.cx,this.cy,R,0,Math.PI*2);c.clip();}
@@ -8650,8 +9028,9 @@ class UnifiedAtlasMap extends CatalogMap {
     }
     c.restore();
     if(!this.flat){const rim=c.createRadialGradient(this.cx,this.cy,R*.82,this.cx,this.cy,R);rim.addColorStop(0,'#4bafc000');rim.addColorStop(.8,'#4bafc00b');rim.addColorStop(1,'#70d4d536');c.fillStyle=rim;c.beginPath();c.arc(this.cx,this.cy,R,0,Math.PI*2);c.fill();c.strokeStyle='#8ce6dd3b';c.lineWidth=.8;c.stroke();}
-    const rect=this.canvas.getBoundingClientRect();this.labelExclusions=[...this.canvas.parentElement.querySelectorAll('.ua-map-legend,.ua-map-buttons,.ua-coordinate,.ua-layer-control,.ua-context-status,.ua-scales')].map(el=>{const b=el.getBoundingClientRect();return {x:b.x-rect.x,y:b.y-rect.y,w:b.width,h:b.height};});
-    this.drawMarkers();if(this.flat&&this.labels)this.drawPlaces();
+    const rect=this.canvas.getBoundingClientRect();this.labelExclusions=[...this.canvas.parentElement.querySelectorAll('.ua-map-legend,.ua-map-buttons,.ua-coordinate,.ua-layer-control,.ua-context-status,.flight-intro')].map(el=>{const b=el.getBoundingClientRect();return {x:b.x-rect.x,y:b.y-rect.y,w:b.width,h:b.height};});
+    this.drawMarkers();if(this.flat&&this.labels)this.drawPlaces();this.drawFlightTarget();
+    if(this.cameraFlight)return;
     const signature=JSON.stringify([this.snapshot(),w,h]);if(signature!==this.lastCameraSignature){this.lastCameraSignature=signature;document.dispatchEvent(new CustomEvent('atlas-camera-change',{detail:this}));}
   }
   drawMarkers(){
@@ -8709,7 +9088,29 @@ class UnifiedAtlasMap extends CatalogMap {
     return nearest;
   }
   pointerMove(e){if(this.drag){ResearchMap.prototype.pointerMove.call(this,e);return;}const hit=this.hitGroup(e);this.canvas.style.cursor=hit?'pointer':'grab';if(hit)showTip(e.clientX,e.clientY,`<b>${esc(hit.sites.length>1?uaClusterTitle(hit.sites):hit.representative.name)}</b><br>${hit.sites.length} independent source record${hit.sites.length===1?'':'s'}<br><small>Click to inspect without moving the map</small>`);else hideTip();}
-  pointerUp(e){if(!this.drag)return;const moved=this.drag.moved;this.drag=null;if(moved)return;const hit=this.hitGroup(e);if(!hit)return;hideTip();uaRemember();if(hit.sites.length===1)uaSelect(hit.sites[0].id);else{uaState.members=uaSort(hit.sites).map(r=>r.id);$('#ua-cluster-members').innerHTML=uaMembersHTML();$('#ua-cluster-members button')?.focus({preventScroll:true});}}
+  pointerUp(e){
+    if(!this.drag)return;
+    const moved=this.drag.moved;this.drag=null;
+    const hit=moved?null:this.hitGroup(e), previous=uaLastMarkerPick;
+    const id=hit?.representative.id, level=uaState.scale, time=performance.now();
+    const camera=catalogCameraToken(this.snapshot());
+    uaLastMarkerPick=hit?{id,level,time,camera,x:e.clientX,y:e.clientY}:null;
+    if(!hit)return;
+    hideTip();
+    // A single selection may rebuild the canvas, so track the two picks across mounts.
+    if(previous?.id===id&&previous.level===level&&previous.camera===camera&&time-previous.time<420&&Math.hypot(previous.x-e.clientX,previous.y-e.clientY)<16){
+      uaLastMarkerPick=null;
+      uaGo({selected:id,scale:level>=3?4:level>=2?3:2,camera:null,sceneCamera:null,mode:'3d'});
+      $('#ua-map')?.focus({preventScroll:true});return;
+    }
+    uaRemember();
+    if(hit.sites.length===1)uaSelect(id);
+    else {
+      uaState.members=uaSort(hit.sites).map(r=>r.id);
+      $('#ua-cluster-members').innerHTML=uaMembersHTML();
+      $('#ua-cluster-members button')?.focus({preventScroll:true});
+    }
+  }
   drawContext(){
     if(!uaContext||this.bounds[2]-this.bounds[0]>3)return;const c=this.ctx;
     for(const f of uaContextNearby(uaRecord(uaState.selected))){const tags=f.tags;if(tags.building&&!uaState.layers.buildings||tags.highway&&!uaState.layers.roads||tags.power&&!uaState.layers.power||tags.telecom&&!uaState.layers.telecom)continue;const color=tags.power?'#c6a0efaa':tags.highway?'#6e89967a':tags.waterway?'#368aab90':'#86acb18a';this.path(f.line,color,tags.power?1.6:tags.highway?.9:.8,tags.building&&f.geometry?'#40656e40':null);if(f.line.length===1){const p=this.project(f.lon,f.lat);c.strokeStyle=color;c.beginPath();c.arc(p.x,p.y,4,0,Math.PI*2);c.stroke();}}
@@ -9128,6 +9529,8 @@ function uiTitle(r) {
   return ["A global view<br>of compute capital.", ""];
 }
 function uiMap(r, rows, physical, scenes) {
+  const interior = atlasCurrentInterior();
+  if (interior) return atlasInteriorMap(interior);
   const scope = physical
     ? "Campus site map"
     : uaState.scale === 3
@@ -9143,7 +9546,7 @@ function uiMap(r, rows, physical, scenes) {
             ? "North America – Europe"
             : uaState.region
           : "Global compute map";
-  return `<section class="ua-map-panel atlas-map-panel"><div class="ua-map-head"><div><h2>${scope}</h2><p>${fmt(rows.filter((r) => r.mapped).length)} mapped records · ${physical ? "dated physical sources" : "global source coverage"}</p></div><div class="ui-map-actions"><button data-ui-refine aria-label="Refine the atlas">${uiIcon("filter")} Refine</button><button class="text-button" data-ua-share>Share ${uiIcon("arrow")}</button></div></div><div class="ua-map-stage"><canvas id="ua-map" tabindex="0" aria-label="Compute atlas. Drag to rotate or pan, scroll to zoom. Use the directory for keyboard access to every record."></canvas><div class="ua-layer-control"><button class="btn small" data-ua-layers>${uiIcon("layers")} Layers</button>${physical ? `<div class="ua-mode-tabs">${[["plan", "Plan"], ["3d", "3D"], ...(scenes.length ? [["aerial", "Satellite"]] : [])].map(([id, label]) => `<button data-ua-mode="${id}" aria-pressed="${uaState.mode === id}">${label}</button>`).join("")}</div>` : ""}</div>${physical && scenes.length ? `<label class="ua-scene-choice"><span>Image component</span><select data-ua-scene>${uaState.scene && !scenes.some((s) => s.id === uaState.scene) ? `<option selected value="${esc(uaState.scene)}">Requested image unavailable</option>` : ""}${scenes.map((s) => `<option value="${esc(s.id)}" ${uaState.scene === s.id ? "selected" : ""}>${esc(s.component || s.title)} · ${esc(s.image.acquired_at)}</option>`).join("")}</select></label>` : ""}<div class="ua-map-legend">${(physical
+  return `<section class="ua-map-panel atlas-map-panel"><div class="ua-map-head"><div><h2>${scope}</h2><p>${fmt(rows.filter((r) => r.mapped).length)} mapped records · ${physical ? "dated physical sources" : "global source coverage"}</p></div><div class="ui-map-actions"><button data-ui-refine aria-label="Refine the atlas">${uiIcon("filter")} Refine</button><button class="text-button" data-ua-share>Share ${uiIcon("arrow")}</button></div></div><div class="ua-map-stage"><canvas id="ua-map" tabindex="0" aria-label="Compute atlas. Drag to rotate or pan, scroll to zoom. Use the directory for keyboard access to every record."></canvas>${uaState.orbit ? atlasOrbitIntro() : ""}${physical && atlasInteriorFor(r?.id) ? '<button class="flight-primary flight-enter" data-flight-enter>Enter the data center</button>' : ""}<div class="ua-layer-control"><button class="btn small" data-ua-layers>${uiIcon("layers")} Layers</button>${physical ? `<div class="ua-mode-tabs">${[["plan", "Plan"], ["3d", "3D"], ...(scenes.length ? [["aerial", "Satellite"]] : [])].map(([id, label]) => `<button data-ua-mode="${id}" aria-pressed="${uaState.mode === id}">${label}</button>`).join("")}</div>` : ""}</div>${physical && scenes.length ? `<label class="ua-scene-choice"><span>Image component</span><select data-ua-scene>${uaState.scene && !scenes.some((s) => s.id === uaState.scene) ? `<option selected value="${esc(uaState.scene)}">Requested image unavailable</option>` : ""}${scenes.map((s) => `<option value="${esc(s.id)}" ${uaState.scene === s.id ? "selected" : ""}>${esc(s.component || s.title)} · ${esc(s.image.acquired_at)}</option>`).join("")}</select></label>` : ""}<div class="ua-map-legend">${(physical
     ? [
         ["#9ee5c8", "Reviewed / native outlines"],
         ["#b4a7e5", "Mapped electricity context"],
@@ -9160,15 +9563,16 @@ function uiMap(r, rows, physical, scenes) {
     )
     .join(
       "",
-    )}<small>${physical ? "Source dates & heights retained" : "Cluster size = source-record concentration"}</small></div><div class="ua-context-status" id="ua-context-status" role="status"></div><div class="ua-coordinate" id="ua-coordinate">DRAG TO EXPLORE · SCROLL TO ZOOM</div><div class="ua-map-buttons"><button data-ua-map="labels" aria-label="Toggle map labels">Aa</button><button data-ua-map="in" aria-label="Zoom in">+</button><button data-ua-map="out" aria-label="Zoom out">−</button><button data-ua-map="expand" aria-label="Expand map">${uiIcon("expand")}</button><button data-ua-map="reset" aria-label="Reset camera">◎</button></div></div><div class="ui-map-bottom"><nav class="ua-scales" aria-label="Geographic scale">${UA_SCALES.map((label, i) => `<button data-ua-scale="${i}" aria-pressed="${uaState.scale === i}">${label}</button>`).join("")}</nav><button class="text-button" data-ua-context-source>Map sources ${uiIcon("arrow")}</button></div><footer class="ua-map-attribution">Natural Earth · ${catalogLink("https://www.openstreetmap.org/copyright", "© OpenStreetMap contributors")}<span>${physical ? "Independent physical context" : "Native records may overlap"}</span></footer></section>`;
+    )}<small>${physical ? "Source dates & heights retained" : "Cluster size = source-record concentration"}</small></div><div class="ua-context-status" id="ua-context-status" role="status"></div><div class="ua-coordinate" id="ua-coordinate">DRAG TO EXPLORE · SCROLL TO ZOOM</div><div class="ua-map-buttons"><button data-ua-map="labels" aria-label="Toggle map labels">Aa</button><button data-ua-map="in" aria-label="Zoom in">+</button><button data-ua-map="out" aria-label="Zoom out">−</button><button data-ua-map="expand" aria-label="Expand map">${uiIcon("expand")}</button><button data-ua-map="reset" aria-label="Reset camera">◎</button></div></div>${atlasFlightControls(r)}<footer class="ua-map-attribution">Natural Earth · ${catalogLink("https://www.openstreetmap.org/copyright", "© OpenStreetMap contributors")}<button class="text-button" data-ua-context-source>Map sources</button><span>${physical ? "Independent physical context" : "Native records may overlap"}</span></footer></section>`;
 }
 uaView = function () {
   const rows = uaRows(),
+    interior = atlasCurrentInterior(),
     r = uaRecord(uaState.selected),
     physical = uaState.scale >= 4 && r?.mapped,
     scenes = r ? CAMPUS_SCENES.scenes.filter((s) => s.project_id === r.id) : [],
-    [title, subtitle] = uiTitle(r);
-  return `<article class="unified-atlas ui-editorial-atlas ${physical ? "ui-physical-view" : ""}" data-ua-scale="${uaState.scale}"><header class="ua-intro"><div><div class="eyebrow">${physical ? "FACILITY & CAMPUS" : "COMPUTE FROM THE GROUND UP"}</div><h1>${title}</h1>${subtitle ? `<p class="ui-subtitle">${esc(subtitle)}</p>` : ""}</div><div class="ua-intro-aside"><p>${physical ? "A source-led view of the campus: physical context, dated power, counterparties and original evidence." : "Explore the physical places, power and partnerships behind AI. Move from a global perspective to a single facility."}</p><button class="btn primary" ${physical ? "data-research-save-view" : "data-ua-guide"}>${physical ? "Save to research shelf" : "Take the guided tour"} ${uiIcon("arrow")}</button></div></header>${uaPublicationNotices()}<div class="ua-layout"><div class="ua-map-column">${physical ? uiTopics() : ""}${uiMap(r, rows, physical, scenes)}${!physical ? `<nav class="ua-regions" aria-label="World regions">${catalogRegions.map((region) => `<button data-ua-region="${region}" aria-pressed="${uaState.region === region}">${region === "All" ? "All regions" : region}</button>`).join("")}</nav>` : ""}<div id="ua-cluster-members">${uaMembersHTML()}</div><div id="ua-physical-inspector"></div></div><aside class="ua-rail">${uaSelectedRail(r, rows)}</aside>${physical ? "" : `<section class="ua-kpis">${uaKpis(rows)}</section>`}</div>${uaDetail(r)}${uaComparison()}<section class="ui-directory-wrap">${uiFilters()}<section id="ua-directory" class="ua-directory">${uaRecordTable(rows)}</section></section><footer class="ua-source-footer">${fmt(uaRecords().length)} native source records · six complete captured publications · ${UA_LOCATIONS.records.filter((r) => r.status === "resolved").length} separately attributed geocodes.<div class="ua-source-tools"><button class="text-button" data-atlas-action="monitor">Source health & acquisition →</button><button class="text-button" data-coverage-candidates>Unresolved research leads →</button><button class="text-button" data-action="nav" data-id="data">Original files & audit trail →</button></div></footer></article>`;
+    [title, subtitle] = interior ? [esc(interior.name) + " · Interior", interior.place] : uiTitle(r);
+  return `<article class="unified-atlas ui-editorial-atlas ${physical ? "ui-physical-view" : ""} ${uaState.orbit ? "flight-orbit" : ""} ${interior ? "flight-inside" : ""}" data-ua-scale="${uaState.scale}">${uaState.orbit ? "" : `<header class="ua-intro"><div><div class="eyebrow">${interior ? "DATA CENTER INTERIOR" : physical ? "FACILITY & CAMPUS" : "COMPUTE FROM THE GROUND UP"}</div><h1>${title}</h1>${subtitle ? `<p class="ui-subtitle">${esc(subtitle)}</p>` : ""}</div><div class="ua-intro-aside"><p>${physical ? "A source-led view of the campus: physical context, dated power, counterparties and original evidence." : "Explore the physical places, power and partnerships behind AI. Move from a global perspective to a single facility."}</p><button class="btn primary" ${physical ? "data-research-save-view" : "data-ua-guide"}>${physical ? "Save to research shelf" : "Take the guided tour"} ${uiIcon("arrow")}</button></div></header>`}${uaPublicationNotices()}<div class="ua-layout"><div class="ua-map-column">${physical && !interior ? uiTopics() : ""}${uiMap(r, rows, physical, scenes)}${!physical ? `<nav class="ua-regions" aria-label="World regions">${catalogRegions.map((region) => `<button data-ua-region="${region}" aria-pressed="${uaState.region === region}">${region === "All" ? "All regions" : region}</button>`).join("")}</nav>` : ""}<div id="ua-cluster-members">${uaMembersHTML()}</div><div id="ua-physical-inspector"></div></div><aside class="ua-rail">${uaSelectedRail(r, rows)}</aside>${physical ? "" : `<section class="ua-kpis">${uaKpis(rows)}</section>`}</div>${uaDetail(r)}${uaComparison()}<section class="ui-directory-wrap">${uiFilters()}<section id="ua-directory" class="ua-directory">${uaRecordTable(rows)}</section></section><footer class="ua-source-footer">${fmt(uaRecords().length)} native source records · six complete captured publications · ${UA_LOCATIONS.records.filter((r) => r.status === "resolved").length} separately attributed geocodes.<div class="ua-source-tools"><button class="text-button" data-atlas-action="monitor">Source health & acquisition →</button><button class="text-button" data-coverage-candidates>Unresolved research leads →</button><button class="text-button" data-action="nav" data-id="data">Original files & audit trail →</button></div></footer></article>`;
 };
 const uiBaseURL = uaURL;
 uaURL = function () {
@@ -9495,7 +9899,7 @@ uaGuideStep = function (step) {
     [
       "facility",
       "A single physical feature",
-      "The selected Helios roof has its own inspector and source version. Its geometry does not inherit the parent project’s capacity.",
+      "The selected New Carlisle roof has its own inspector and source version. Project-level capacity is recorded separately.",
     ],
   ];
   if (step >= stops.length) {
@@ -9504,7 +9908,10 @@ uaGuideStep = function (step) {
     return;
   }
   const [preset, title, copy] = stops[step];
-  uiPreset(preset);
+  if (preset === "facility") {
+    const scene = CAMPUS_SCENES.scenes.find(item => item.id === "new-carlisle-sr2-2025");
+    uaGo({ selected: scene.project_id, scene: scene.id, scale: 5, feature: scene.features[0].id, sceneCamera: null });
+  } else uiPreset(preset);
   window.scrollTo({ top: 0, behavior: "instant" });
   const tour = $("#tour");
   tour.classList.add("ui-guide");
@@ -9855,6 +10262,7 @@ uaWorldRail=function(rows) {
   return `<section class="ua-editorial geo-scope-rail">${uiKicker("01 / "+(local?"LOCAL LANDSCAPE":country?"COUNTRY FOCUS":"REGIONAL TAKEAWAY"))}<h2>${esc(label)}.<br>Compute, in place.</h2><p>${fmt(rows.length)} native source records across ${new Set(rows.map(r=>r.collection)).size} publications. Follow the mapped locations, operators and original evidence in this scope.</p><dl class="ua-facts"><div><dt>Mapped locations</dt><dd>${fmt(rows.filter(r=>r.mapped).length)}</dd></div><div><dt>Native outlines</dt><dd>${fmt(rows.filter(r=>r.geometry).length)}</dd></div><div><dt>Published facility power</dt><dd>${uiPower(model.power)}</dd></div></dl><small>Epoch current-power model · ${model.known} quantified centers. Native publications may overlap.</small><button class="text-button" ${action}>${esc(nextLabel)} ${uiIcon("arrow")}</button></section><section class="ua-editorial">${uiKicker("02 / "+(country?"LOCAL CONCENTRATIONS":"COUNTRIES & TERRITORIES"))}<h2>${country?"Places behind<br>the footprint.":"A connected<br>regional landscape."}</h2>${country?geoMarketRows(markets):uiSourceRanking(rows,"country",5)}<button class="text-button" ${country?"data-geo-markets":"data-geo-browse"}>${country?"All local source groups":"Browse every country"} ${uiIcon("arrow")}</button></section><section class="ua-editorial">${uiKicker("03 / "+(next?"GO INSIDE A LOCATION":"SOURCE COVERAGE"))}<h2>${next?esc(next.name):"Keep every source<br>in view."}</h2><p>${next?esc(next.operator||next.country)+" · "+(next.geometry?"Inspect its native mapped outline and original source fields.":CAMPUS_SCENES.scenes.some(s=>s.project_id===next.id)?"Explore dated imagery and independently reviewed physical evidence.":"Explore the published location and independently mapped surroundings."):"Unlocated records remain available in the directory and exports. No location or capacity is invented."}</p><button class="text-button" ${next?`data-geo-inside="${esc(next.id)}"`:"data-geo-browse"}>${next?"Inspect physical context":"Browse source geography"} ${uiIcon("arrow")}</button></section>`;
 };
 function geoMapLabel() {
+  if (atlasCurrentInterior()) return atlasCurrentInterior().name + " · Interior";
   if (uaState.scale>=4) return "Campus site map";
   if (uaState.scale===3) return "Local facilities & infrastructure";
   if (geoIsReferenceRegion()) return "US East & Midwest compute map";
@@ -9874,7 +10282,7 @@ function geoBreadcrumbs() {
   if (region&&region!=="Not supplied") parts.push(`<button data-ua-region="${esc(region)}">${esc(region)}</button>`);
   if (country&&country!=="Not supplied") parts.push(`<button data-geo-country="${esc(country)}">${esc(country)}</button>`);
   if (r&&uaState.scale>=3) parts.push(`<button data-geo-parent="${esc(r.id)}">${esc(r.name)}</button>`);
-  parts.push(`<span aria-current="page">${esc(UA_SCALES[uaState.scale])}</span>`);
+  parts.push(`<span aria-current="page">${uaState.orbit ? "Orbit" : atlasCurrentInterior() ? "Interior" : esc(UA_SCALES[uaState.scale])}</span>`);
   $("#breadcrumb").innerHTML=`<span class="geo-breadcrumb" aria-label="Atlas location">${parts.join('<span aria-hidden="true">›</span>')}</span>`;
 }
 const geoOriginalNav=renderNav;
@@ -9885,7 +10293,7 @@ const geoOriginalRefresh=uaRefreshData;
 uaRefreshData=function(){
   geoOriginalRefresh(); if(state.view!=="atlas")return;
   const r=uaRecord(uaState.selected),[title,subtitle]=uiTitle(r),intro=$('.ua-intro > div:first-child');
-  if(intro){intro.querySelector('h1').innerHTML=title;let p=intro.querySelector('.ui-subtitle');if(subtitle&&!p){p=document.createElement('p');p.className='ui-subtitle';intro.append(p);}if(p){p.textContent=subtitle;p.hidden=!subtitle;}}
+  if(!uaState.orbit&&intro){intro.querySelector('h1').innerHTML=title;let p=intro.querySelector('.ui-subtitle');if(subtitle&&!p){p=document.createElement('p');p.className='ui-subtitle';intro.append(p);}if(p){p.textContent=subtitle;p.hidden=!subtitle;}}
   $('.ui-editorial-atlas')?.setAttribute('data-ua-scale',String(uaState.scale));
   const caption=$('.ua-map-head h2');if(caption)caption.textContent=geoMapLabel();
   const chips=$('.ui-active-filters');if(chips)chips.innerHTML=uiFilterChips();geoBreadcrumbs();
@@ -10051,6 +10459,697 @@ document.addEventListener('click',event=>{
   const capture=geoImageryFor(uaRecord(uaState.selected));
   if(capture&&uaState.scene==='anchor-'+capture.id){event.stopImmediatePropagation();uaGo({imageversion:null,featureversion:null,contextversion:null},true);}
 },true);
+
+"use strict";
+
+// Interior evidence is attached to a reviewed campus identity, never to a nearby roof.
+const ATLAS_INTERIORS = {
+  "osm-relation-19988712": {
+    id: "prineville-2011",
+    name: "Prineville",
+    place: "Prineville, Oregon",
+    label: "Open Compute design · April 2011",
+    source: "https://mvdirona.com/jrh/talksandpapers/Open_Compute_Project_Data_Center_v1.0.pdf#page=10",
+    sourceLabel: "Open Compute specification · Figure 2",
+    operator: "https://engineering.fb.com/2011/04/07/data-center-engineering/building-efficient-data-centers-with-the-open-compute-project/",
+    note: "Interactive reconstruction of the published 2011 airflow section. Geometry, repetitions, and proportions are illustrative.",
+    zones: [
+      { id: "supply", label: "Supply plenum", color: "#7ce6ff", point: [0, 0, 1.77], text: "Air is filtered and can be cooled by evaporation in the mechanical penthouse. Supply fans push it down through openings above the cold aisles." },
+      { id: "racks", label: "Server rows", color: "#eafaff", point: [-.66, .35, .76], text: "Server cabinets face the cold aisles. Air passes through the front of the cabinets and carries heat out through the back." },
+      { id: "return", label: "Contained hot aisle", color: "#ffab73", point: [0, -.68, .68], text: "Hot-aisle containment keeps exhaust apart from incoming air. The return plenum sends it back for mixing or lets it exhaust from the building." }
+    ]
+  },
+  "osm-relation-9474864": {
+    id: "lenoir-2012",
+    name: "Google Lenoir",
+    place: "Lenoir, North Carolina",
+    label: "Google's public walkthrough · October 2012",
+    source: "https://blog.google/innovation-and-ai/infrastructure-and-cloud/global-network/googles-data-centers-inside-look/",
+    sourceLabel: "Google’s walkthrough announcement",
+    video: "avP5d16wEp0",
+    note: "Google filmed a route through its Lenoir facility for the 2012 Street View release. The player loads from YouTube when you choose to play."
+  }
+};
+const atlasInteriorFor = (id = uaState.selected) =>
+  Object.hasOwn(ATLAS_INTERIORS, id) ? ATLAS_INTERIORS[id] : null;
+const atlasCurrentInterior = () => {
+  const opening = atlasInteriorFor();
+  return uaState.scale === 5 && uaState.interior === opening?.id ? opening : null;
+};
+
+const ATLAS_CUTAWAY_CAMERA = { yaw: -.48, pitch: .65, zoom: 1 };
+const ATLAS_CUTAWAY_LIMITS = { yaw: [-Math.PI, Math.PI], pitch: [.25, 1.38], zoom: [.65, 2.6] };
+
+function atlasParseInteriorView(value, interior) {
+  if (!interior?.zones || !value || value.length > 180) return null;
+  try {
+    const { plan, yaw, pitch, zoom, zone } = JSON.parse(value);
+    if (typeof plan !== "boolean" || (plan && zone === "supply") ||
+        !interior.zones.some(item => item.id === zone) ||
+        !Object.entries({ yaw, pitch, zoom }).every(([key, number]) => {
+          const [min, max] = ATLAS_CUTAWAY_LIMITS[key];
+          return Number.isFinite(number) && number >= min && number <= max;
+        })) return null;
+    return { plan, yaw, pitch, zoom, zone };
+  } catch {
+    return null;
+  }
+}
+
+function atlasInteriorRail(interior) {
+  const selected = interior.zones?.find(zone => zone.id === uaState.interiorView?.zone) || interior.zones?.[0];
+  return `<section class="flight-interior-rail"><p class="flight-kicker">${esc(interior.label)}</p>
+    <h2>${interior.zones ? "Follow the air." : "Walk the server floor."}</h2>
+    <p>${esc(interior.note)}</p>
+    ${selected ? `<div class="flight-zones" aria-label="Section annotations">${interior.zones.map(zone => `<button data-flight-zone="${zone.id}" aria-pressed="${zone === selected}">
+      <i style="--zone-color:${zone.color}"></i><span>${zone.label}</span></button>`).join("")}</div>
+      <p class="flight-zone-text" aria-live="polite">${selected.text}</p>` : ""}
+    <div class="flight-interior-sources">${catalogLink(interior.source, interior.sourceLabel)}${interior.operator ? catalogLink(interior.operator, "Meta’s original disclosure") : catalogLink("https://www.youtube.com/watch?v=" + interior.video, "Watch on YouTube")}</div></section>`;
+}
+
+function atlasInteriorMap(interior) {
+  const plan = uaState.interiorView?.plan ?? false;
+  return `<section class="ua-map-panel atlas-map-panel flight-interior-panel">
+    <div class="ua-map-head"><div><h2>${esc(interior.name)} · Interior</h2><p>${esc(interior.label)}</p></div>
+      <div class="ui-map-actions"><button data-flight-exterior>Exterior</button><button data-ua-share>Share</button></div></div>
+    <div class="ua-map-stage flight-interior-stage">
+      <canvas id="ua-map" ${interior.zones ? 'tabindex="0" aria-label="Prineville airflow section. Drag or use arrow keys to orbit, plus or minus to zoom. Annotations are available beside the section."' : 'aria-hidden="true"'}></canvas>
+      ${interior.zones ? `<div class="flight-cutaway-tools" aria-label="Interior camera">
+        <button data-flight-section="section" aria-pressed="${!plan}">Section</button><button data-flight-section="plan" aria-pressed="${plan}">Plan</button>
+        <button data-ua-map="in" aria-label="Zoom in">+</button><button data-ua-map="out" aria-label="Zoom out">−</button><button data-ua-map="reset" aria-label="Reset section">◎</button>
+      </div><span class="flight-section-caption">2011 design section · schematic</span>` : `<div class="flight-video-cover"><span class="flight-kicker">Google Street View archive</span>
+      <strong>Inside Lenoir</strong><button class="flight-primary" data-flight-video>Play the walkthrough</button></div>`}
+    </div>
+    ${atlasFlightControls()}
+    <footer class="ua-map-attribution">${catalogLink(interior.source, interior.sourceLabel)}<span>${interior.zones ? "Historical design · schematic" : "Operator footage · 2012"}</span></footer>
+  </section>`;
+}
+
+class AtlasInteriorScene {
+  constructor(canvas, interior, view) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext("2d", { alpha: false });
+    this.interior = interior;
+    this.plan = view?.plan ?? false;
+    this.zone = interior.zones?.find(zone => zone.id === view?.zone) || interior.zones?.[0];
+    const { yaw, pitch, zoom } = view || ATLAS_CUTAWAY_CAMERA;
+    Object.assign(this, { yaw, pitch, zoom });
+    this.resizeObserver = new ResizeObserver(() => this.resize());
+    this.resizeObserver.observe(canvas.parentElement);
+    if (!interior.zones) return;
+    this.gestures = new AtlasPointerGestures(canvas, {
+      start: e => { this.drag = { x: e.clientX, y: e.clientY, yaw: this.yaw, pitch: this.pitch }; },
+      move: e => {
+        if (!this.drag || this.plan) return;
+        this.yaw = this.drag.yaw + (e.clientX - this.drag.x) * .007;
+        this.pitch = this.clampPitch(this.drag.pitch + (e.clientY - this.drag.y) * .005);
+        this.viewChanged();
+      },
+      cancel: () => { this.drag = null; },
+      end: (e, cancelled) => {
+        const drag = this.drag;
+        this.drag = null;
+        if (cancelled || !drag || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 5) return;
+        const rect = canvas.getBoundingClientRect();
+        const hit = this.screenZones.find(({ x, y }) => Math.hypot(x - e.clientX + rect.left, y - e.clientY + rect.top) < 23);
+        if (hit) this.select(hit.zone.id);
+      },
+      pinch: factor => this.zoomTo(this.zoom * factor)
+    });
+    this.wheelHandler = e => {
+      if (e.ctrlKey) return;
+      e.preventDefault();
+      const delta = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? this.h : 1);
+      this.zoomTo(this.zoom * Math.exp(-Math.max(-200, Math.min(200, delta)) * .0025));
+    };
+    this.keyHandler = e => {
+      const keys = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "+", "=", "-", "Home"];
+      if (!keys.includes(e.key)) return;
+      e.preventDefault();
+      if (e.key === "Home") return this.reset();
+      if (["+", "=", "-"].includes(e.key)) return this.zoomTo(this.zoom * (e.key === "-" ? 1 / 1.2 : 1.2));
+      if (this.plan) return;
+      this.yaw += (Number(e.key === "ArrowRight") - Number(e.key === "ArrowLeft")) * .12;
+      this.pitch = this.clampPitch(this.pitch + (Number(e.key === "ArrowUp") - Number(e.key === "ArrowDown")) * .08);
+      this.viewChanged();
+    };
+    canvas.addEventListener("wheel", this.wheelHandler, { passive: false });
+    canvas.addEventListener("keydown", this.keyHandler);
+  }
+  destroy() {
+    clearTimeout(this.viewTimer);
+    this.resizeObserver.disconnect();
+    this.gestures?.destroy();
+    this.canvas.removeEventListener("wheel", this.wheelHandler);
+    this.canvas.removeEventListener("keydown", this.keyHandler);
+  }
+  clampPitch(value) {
+    const [min, max] = ATLAS_CUTAWAY_LIMITS.pitch;
+    return Math.max(min, Math.min(max, value));
+  }
+  zoomTo(value) {
+    const [min, max] = ATLAS_CUTAWAY_LIMITS.zoom;
+    this.zoom = Math.max(min, Math.min(max, value));
+    this.viewChanged();
+  }
+  reset() { Object.assign(this, ATLAS_CUTAWAY_CAMERA); this.viewChanged(); }
+  viewChanged() {
+    this.draw();
+    if (!this.zone) return;
+    const { plan, yaw, pitch, zoom, zone } = this;
+    const sharedYaw = Math.abs(yaw) <= Math.PI ? yaw : Math.atan2(Math.sin(yaw), Math.cos(yaw));
+    uaState.interiorView = { plan, yaw: sharedYaw, pitch, zoom, zone: zone.id };
+    this.viewRoute = location.hash;
+    clearTimeout(this.viewTimer);
+    this.viewTimer = setTimeout(() => this.flushView(), 220);
+  }
+  flushView() {
+    if (this.viewTimer == null) return;
+    clearTimeout(this.viewTimer);
+    this.viewTimer = null;
+    if (globe === this && atlasCurrentInterior() === this.interior && state.view === "atlas" &&
+        !state.drawer && location.hash === this.viewRoute) {
+      history.replaceState(null, "", uaURL());
+    }
+  }
+  resize() {
+    this.w = this.canvas.parentElement.clientWidth;
+    this.h = this.canvas.parentElement.clientHeight;
+    this.dpr = Math.min(2, devicePixelRatio || 1);
+    this.canvas.width = Math.round(this.w * this.dpr);
+    this.canvas.height = Math.round(this.h * this.dpr);
+    this.draw();
+  }
+  select(id) {
+    const zone = this.interior.zones.find(item => item.id === id);
+    if (!zone) return;
+    this.zone = zone;
+    if (id === "supply") this.plan = false;
+    document.querySelectorAll("[data-flight-section]").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.flightSection === "plan") === this.plan)));
+    document.querySelectorAll("[data-flight-zone]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.flightZone === id)));
+    const description = $(".flight-zone-text");
+    if (description.textContent !== zone.text) description.textContent = zone.text;
+    this.viewChanged();
+  }
+  setPlan(plan) {
+    this.plan = plan;
+    this.select(plan && this.zone.id === "supply" ? "racks" : this.zone.id);
+  }
+  project([x, y, z]) {
+    const yaw = this.plan ? 0 : this.yaw, pitch = this.plan ? Math.PI / 2 : this.pitch;
+    const a = x * Math.cos(yaw) - y * Math.sin(yaw), b = x * Math.sin(yaw) + y * Math.cos(yaw);
+    const scale = Math.min(this.w / 6.8, this.h / 4.65) * this.zoom;
+    return {
+      x: this.w * .5 + a * scale,
+      y: this.h * (this.plan ? .5 : .6) - (b * Math.sin(pitch) + z * Math.cos(pitch)) * scale,
+      depth: b * Math.cos(pitch) - z * Math.sin(pitch)
+    };
+  }
+  poly(points, fill, stroke, close = true) {
+    const c = this.ctx;
+    c.beginPath();
+    points.forEach(({ x, y }, i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+    if (close) c.closePath();
+    if (fill) { c.fillStyle = fill; c.fill(); }
+    if (stroke) { c.strokeStyle = stroke; c.stroke(); }
+  }
+  draw() {
+    if (!this.w || !this.h) return;
+    const c = this.ctx, { w, h } = this;
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    const wash = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, Math.max(w, h) * .66);
+    wash.addColorStop(0, "#152939"); wash.addColorStop(1, "#060a14");
+    c.fillStyle = wash; c.fillRect(0, 0, w, h);
+    const floor = (x, y, z = 0) => this.project([x, y, z]);
+    c.lineWidth = .7;
+    for (let i = -10; i <= 10; i++) {
+      this.poly([floor(i / 2, -4), floor(i / 2, 4)], null, "#81cad120", false);
+      this.poly([floor(-5, i / 2), floor(5, i / 2)], null, "#81cad120", false);
+    }
+    if (!this.interior.zones) return;
+    const rect = (x, y, a, b, z = 0) => [[x, y, z], [a, y, z], [a, b, z], [x, b, z]];
+    this.poly(rect(-2.8, -1.5, 2.8, 1.5).map(p => this.project(p)), "#101e2fee", "#6bacbb9c");
+    for (const [left, right, color] of [[-2.5, -1.61, "#164352"], [-.53, .53, "#523132"], [1.61, 2.5, "#164352"]]) {
+      this.poly(rect(left, -1.25, right, 1.25, .02).map(p => this.project(p)), color, null);
+    }
+    const surfaces = [];
+    for (const x of [-1.52, -.95, .63, 1.2]) for (let row = 0; row < 7; row++) {
+      const y = -1.16 + row * .34, a = x + .32, b = y + .24, z = .72;
+      const bottom = rect(x, y, a, b), top = rect(x, y, a, b, z);
+      const add = (points, fill) => {
+        const projected = points.map(p => this.project(p));
+        surfaces.push({ projected, fill, depth: projected.reduce((sum, p) => sum + p.depth, 0) / projected.length });
+      };
+      if (!this.plan) for (let i = 0; i < 4; i++) {
+        const next = (i + 1) % 4;
+        add([bottom[i], bottom[next], top[next], top[i]], i % 2 ? "#253f52" : "#182b3b");
+      }
+      add(top, this.zone.id === "racks" ? "#84cfdd" : "#498294");
+    }
+    for (const { projected, fill } of surfaces.sort((a, b) => b.depth - a.depth)) this.poly(projected, fill, "#6aadc0a6");
+    if (!this.plan) {
+      this.poly(rect(-2.47, -.95, 2.47, .95, 1.66).map(p => this.project(p)), "#58b0d221", "#79d6ef8d");
+      c.setLineDash([6, 6]); c.lineWidth = 2;
+      for (const x of [-2.04, 2.04]) this.poly([[x, .85, 1.66], [x, .05, 1.66], [x, .05, .24]].map(p => this.project(p)), null, "#79e1fa", false);
+      this.poly([[0, -.65, .25], [0, -.65, 1.34], [0, .8, 1.34]].map(p => this.project(p)), null, "#ffab73", false);
+      c.setLineDash([]);
+    }
+    this.screenZones = this.interior.zones.filter(zone => !this.plan || zone.id !== "supply").map(zone => ({ ...this.project(zone.point), zone }));
+    for (const { x, y, zone } of this.screenZones) {
+      const selected = this.zone === zone;
+      c.beginPath(); c.arc(x, y, selected ? 15 : 10, 0, Math.PI * 2);
+      c.fillStyle = "#091724"; c.fill(); c.strokeStyle = zone.color; c.lineWidth = selected ? 2 : 1.1; c.stroke();
+      c.beginPath(); c.arc(x, y, selected ? 4 : 2.5, 0, Math.PI * 2); c.fillStyle = zone.color; c.fill();
+    }
+  }
+}
+
+"use strict";
+
+const ATLAS_FLIGHTS = [
+  { id: "osm-relation-19988712", name: "Prineville", place: "Oregon, United States", evidence: "Explore the data hall and airflow in the 2011 Open Compute design.", continent: [39, -105], local: [.66, .35] },
+  { id: "osm-relation-9474864", name: "Google Lenoir", place: "North Carolina, United States", evidence: "Step inside Google’s server floor through its 2012 walkthrough.", continent: [39, -84], local: [.74, .34] },
+  { id: "amazon-anthropic-new-carlisle", name: "New Carlisle", place: "Indiana, United States", evidence: "Follow dated aerial imagery down to a reviewed roof outline.", continent: [41, -92], local: [.82, .35], scene: "new-carlisle-sr2-2025" }
+];
+const ATLAS_FLIGHT_SCALES = ["Orbit", ...UA_SCALES, "Interior"];
+const atlasReducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+let atlasFlight = null;
+let atlasPlayerTimer = 0;
+let atlasCameraFinish = null;
+
+function atlasFlightControls(record = uaRecord(uaState.selected)) {
+  const opening = atlasInteriorFor(record?.id);
+  const step = atlasCurrentInterior() ? 7 : uaState.orbit ? 0 : uaState.scale + 1;
+  const route = atlasFlight?.route;
+  return `<div class="flight-dock">
+    <div class="flight-dock-head"><div class="flight-dock-title"><span class="flight-signal" aria-hidden="true"></span><span>${route ? esc(route.name) : "Camera path"}</span></div>
+      <div class="flight-dock-actions">${route ? `<button data-flight-play>${atlasFlight.playing ? "Pause" : "Play"}</button>${step < (atlasInteriorFor(route.id) ? 7 : 6) ? '<button data-flight-next>Next stop</button>' : ""}` : ""}<button data-flight-routes aria-haspopup="dialog">Flight routes</button></div></div>
+    <nav class="flight-depth" aria-label="Flight scales">${ATLAS_FLIGHT_SCALES.slice(0, opening || route && atlasInteriorFor(route.id) ? 8 : 7).map((label, index) =>
+      `<button data-flight-step="${index}" ${index > 0 && index < 7 ? `data-ua-scale="${index - 1}" aria-pressed="${index === step}"` : ""} ${index === step ? 'aria-current="step"' : ""} ${!route && index >= 4 && index < 7 && !record ? "disabled" : ""}><i aria-hidden="true"></i><span>${label}</span></button>`).join("")}</nav>
+  </div>`;
+}
+
+function atlasOpenFlights() {
+  atlasPauseFlight();
+  openDrawer("atlas-flights");
+  $("#drawer-type").textContent = "COMPUTE ATLAS";
+  $("#drawer-content").innerHTML = `<div class="flight-picker"><h1>Choose a flight.</h1>
+    <p>Start in orbit and descend through the map. Pause at any scale to explore.</p>
+    ${ATLAS_FLIGHTS.map(route => `<button data-flight-launch="${route.id}"><span>${esc(route.place)}</span>
+      <strong>${esc(route.name)}</strong><small>${esc(route.evidence)}</small></button>`).join("")}</div>`;
+  $("#drawer-content [data-flight-launch]")?.focus({ preventScroll: true });
+}
+
+function atlasOrbitCamera(lat = 38, lon = -45, zoom = .72) {
+  return { flat: false, lat: Math.max(-85, Math.min(85, lat)), lon: AtlasSpatialMath.longitudeNear(lon, 0), zoom, bounds: [-180, -80, 180, 80] };
+}
+function atlasLocalCamera(record, lonRadius, latRadius) {
+  const lat = Math.max(-82, Math.min(82, record.lat)), lon = AtlasSpatialMath.longitudeNear(record.lon, 0);
+  return { flat: true, lat, lon, zoom: 1, bounds: [lon - lonRadius, Math.max(-82, lat - latRadius), lon + lonRadius, Math.min(82, lat + latRadius)] };
+}
+
+function atlasFlightJump(index, focus = false) {
+  const route = atlasFlight?.route;
+  if (!route) return;
+  const record = uaRecord(route.id), opening = atlasInteriorFor(route.id);
+  if (!record?.mapped) return;
+  const last = opening ? 7 : 6;
+  if (index < 0 || index > last) return;
+  if (index === last) atlasPauseFlight(false);
+  atlasFlight.step = index;
+  const patch = {
+    orbit: index === 0, interior: index === 7 ? opening.id : null,
+    scale: Math.max(0, Math.min(5, index - 1)), selected: index >= 3 ? record.id : null,
+    region: index === 2 ? record.region : "All",
+    country: index >= 3 ? record.country : "All", scope: index >= 3 && index <= 4 ? "viewport" : "geography",
+    q: "", operator: "", coverage: "all", collection: "all", page: 0, members: [], topic: "overview",
+    feature: null, phase: null, scene: index >= 5 ? route.scene || null : null, sceneCamera: null, camera: null,
+    mode: index >= 5 ? "3d" : "plan"
+  };
+  if (index <= 2) {
+    const [lat, lon] = route.continent;
+    patch.camera = index === 0 ? atlasOrbitCamera() : atlasOrbitCamera(index === 1 ? 34 : lat, index === 1 ? -66 : lon, index === 1 ? 1.05 : 1.78);
+  }
+  if (index === 3) patch.camera = atlasLocalCamera(record, 9.5, 5.2);
+  if (index === 4) patch.camera = atlasLocalCamera(record, ...route.local);
+  if (index >= 6) {
+    const scene = CAMPUS_SCENES.scenes.find(item => item.id === route.scene);
+    patch.feature = scene?.features[0]?.id || (record.geometry ? record.id : null);
+  }
+  const crossesInterior = index === 7 || (index === 6 && atlasCurrentInterior());
+  if (crossesInterior && uaState.scale === 5 && uaState.selected === record.id && uaState.scene === patch.scene) {
+    delete patch.sceneCamera;
+  }
+  uaGo(patch);
+  if (focus) $("[data-flight-step][aria-current]")?.focus({ preventScroll: true });
+  atlasScheduleFlight();
+}
+
+function atlasScheduleFlight() {
+  clearTimeout(atlasPlayerTimer);
+  if (!atlasFlight?.playing) return;
+  const run = atlasFlight;
+  atlasPlayerTimer = setTimeout(() => {
+    if (atlasFlight !== run || state.view !== "atlas" || state.drawer || !$("#search-modal").hidden || document.hidden) {
+      atlasPauseFlight();
+      return;
+    }
+    atlasFlightJump(run.step + 1);
+  }, run.step === 0 ? 2300 : 2700);
+}
+
+function atlasPauseFlight(update = true) {
+  clearTimeout(atlasPlayerTimer);
+  if (!atlasFlight) return;
+  atlasFlight.playing = false;
+  const play = $("[data-flight-play]");
+  if (update && play) play.textContent = "Play";
+}
+
+function atlasFlyToScale(index) {
+  if (index === 0) {
+    const camera = globe instanceof ResearchMap && !globe.flat ? atlasOrbitCamera(globe.lat, globe.lon) : atlasOrbitCamera();
+    uaGo({ orbit: true, interior: null, scale: 0, region: "All", country: "All", selected: null, feature: null, scene: null, sceneCamera: null, camera, scope: "geography" });
+  } else if (index === 1) {
+    const record = uaRecord(uaState.selected);
+    const camera = globe instanceof ResearchMap && !globe.flat ? atlasOrbitCamera(globe.lat, globe.lon, 1.05) :
+      record?.mapped ? atlasOrbitCamera(record.lat, record.lon, 1.05) : atlasOrbitCamera(24, 20, 1.05);
+    uaGo({ orbit: false, scale: 0, camera, selected: null, region: "All", country: "All", scope: "geography" });
+  } else if (index === 7) {
+    const opening = atlasInteriorFor();
+    if (opening) uaGo({ scale: 5, interior: opening.id });
+  } else if (index === 6 && atlasCurrentInterior()) {
+    uaGo({ scale: 5, interior: null });
+  } else {
+    const level = index - 1, record = uaRecord(uaState.selected);
+    if (level === 1 && record?.mapped) {
+      uaGo({ scale: 1, region: record.region, country: "All", camera: atlasOrbitCamera(record.lat, record.lon, 1.64), scope: "geography" });
+    } else if (!record && ((level === 1 && uaState.region === "All") || (level === 2 && uaState.country === "All"))) {
+      uiPreset(level === 1 ? "atlantic" : "region");
+    } else uaScale(level);
+  }
+  $("[data-flight-step][aria-current]")?.focus({ preventScroll: true });
+}
+
+// A transition keeps the selected place as its visual anchor. The source and
+// destination projections are drawn by the Atlas renderers themselves.
+function atlasFlightPoint(scene, record) {
+  if (record?.mapped && scene instanceof ResearchMap) {
+    scene.prepare();
+    const p = scene.project(record.lon, record.lat);
+    if (p.z > 0) return [Math.max(.12, Math.min(.88, p.x / scene.w)), Math.max(.15, Math.min(.85, p.y / scene.h))];
+  } else if (record?.mapped && scene instanceof FacilityScene) {
+    const p = scene.project3(...scene.local(record.lon, record.lat));
+    return [Math.max(.12, Math.min(.88, p.x / scene.w)), Math.max(.15, Math.min(.85, p.y / scene.h))];
+  }
+  return [.5, .5];
+}
+
+function atlasFlyCamera(before, next, record) {
+  const stage = next.canvas.parentElement;
+  const from = before.camera, to = next.snapshot?.();
+  const sameProjection = before.map && next instanceof ResearchMap && from.flat === to.flat;
+  const direction = Math.sign(Number(stage.dataset.flightDepth) - before.depth) || 1;
+  const duration = sameProjection ? 980 : 1160;
+  let frame = 0, outgoing, fade, enter, firstTime;
+  const mix = (a, b, t) => a + (b - a) * t;
+  const exponential = (a, b, t) => Math.exp(mix(Math.log(a), Math.log(b), t));
+
+  function finish() {
+    cancelAnimationFrame(frame);
+    fade?.cancel();
+    enter?.cancel();
+    outgoing?.remove();
+    stage.classList.remove("flight-moving");
+    if (sameProjection && !next.destroyed) {
+      next.cameraFlight = false;
+      delete next.flightOrbit;
+      Object.assign(next, to);
+      next.dirty = true;
+    }
+    if (atlasCameraFinish === finish) atlasCameraFinish = null;
+  }
+
+  atlasCameraFinish = finish;
+  stage.classList.add("flight-moving");
+  if (sameProjection) {
+    const lon = AtlasSpatialMath.longitudeNear(to.lon, from.lon);
+    const startLon = (from.bounds[0] + from.bounds[2]) / 2;
+    const endLon = AtlasSpatialMath.longitudeNear((to.bounds[0] + to.bounds[2]) / 2, startLon);
+    const startY = (mercatorY(from.bounds[1]) + mercatorY(from.bounds[3])) / 2;
+    const endY = (mercatorY(to.bounds[1]) + mercatorY(to.bounds[3])) / 2;
+    const inv = y => (2 * Math.atan(Math.exp(y)) - Math.PI / 2) / geographicRadians;
+    next.cameraFlight = true;
+    uaState.camera = to;
+    const draw = now => {
+      if (next.destroyed) return finish();
+      firstTime ??= now;
+      const progress = (now - firstTime) / duration;
+      if (progress >= 1) return finish();
+      const t = progress * progress * (3 - 2 * progress);
+      next.flightOrbit = mix(Number(before.depth === 0), Number(next.orbit), t);
+      next.lat = mix(from.lat, to.lat, t);
+      next.lon = mix(from.lon, lon, t);
+      next.zoom = exponential(from.zoom, to.zoom, t);
+      if (to.flat) {
+        const x = mix(startLon, endLon, t), y = mix(startY, endY, t);
+        const dx = exponential(from.bounds[2] - from.bounds[0], to.bounds[2] - to.bounds[0], t) / 2;
+        const dy = exponential(mercatorY(from.bounds[3]) - mercatorY(from.bounds[1]), mercatorY(to.bounds[3]) - mercatorY(to.bounds[1]), t) / 2;
+        next.bounds = [x - dx, inv(y - dy), x + dx, inv(y + dy)];
+      }
+      next.draw();
+      frame = requestAnimationFrame(draw);
+    };
+    next.dirty = true;
+    draw(performance.now());
+    return;
+  }
+
+  const [x0, y0] = before.point;
+  const [x1, y1] = atlasFlightPoint(next, record);
+  const transform = `translate(${(x1-x0)*100}%,${(y1-y0)*100}%) scale(${direction > 0 ? 2.45 : .54})`;
+  outgoing = before.image;
+  outgoing.className = "flight-frame";
+  outgoing.setAttribute("aria-hidden", "true");
+  outgoing.style.transformOrigin = `${x0 * 100}% ${y0 * 100}%`;
+  stage.append(outgoing);
+  fade = outgoing.animate([
+    { transform: "none", opacity: 1 },
+    { offset: .36, opacity: .94 },
+    { transform, opacity: 0 }
+  ], { duration, easing: "cubic-bezier(.36,.03,.2,1)", fill: "both" });
+  enter = next.canvas.animate([
+    { clipPath: `circle(8% at ${x1 * 100}% ${y1 * 100}%)`, opacity: 0 },
+    { offset: .24, opacity: .14 },
+    { clipPath: `circle(140% at ${x1 * 100}% ${y1 * 100}%)`, opacity: 1 }
+  ], { duration, easing: "cubic-bezier(.36,.03,.2,1)", fill: "both" });
+  fade.addEventListener("finish", finish, { once: true });
+}
+
+const atlasBeforeFlightRender = render;
+render = function () {
+  atlasCameraFinish?.();
+  const previous = globe, previousStage = previous?.canvas?.parentElement;
+  const previousDepth = Number(previousStage?.dataset.flightDepth);
+  const depth = atlasCurrentInterior() ? 7 : uaState.orbit ? 0 : uaState.scale + 1;
+  const record = uaRecord(atlasFlight?.route.id || uaState.selected || previousStage?.dataset.flightRecord);
+  const oldCamera = previous?.snapshot?.();
+  const changedScale = previousDepth !== depth;
+  const changedCamera = uaState.camera && previous instanceof ResearchMap &&
+    catalogCameraToken(uaState.camera) !== catalogCameraToken(oldCamera);
+  const animate = state.view === "atlas" && previous?.canvas?.width && Number.isFinite(previousDepth) &&
+    (changedScale || changedCamera) && !atlasReducedMotion.matches;
+  let before;
+  if (animate) {
+    const needsImage = !(previous instanceof ResearchMap) || depth >= 5 ||
+      previous.flat !== (uaState.camera?.flat ?? uaState.scale >= 2);
+    const image = needsImage ? document.createElement("canvas") : null;
+    if (image) {
+      image.width = previous.canvas.width;
+      image.height = previous.canvas.height;
+      image.getContext("2d").drawImage(previous.canvas, 0, 0);
+    }
+    before = { image, camera: oldCamera, map: previous instanceof ResearchMap, depth: previousDepth, point: atlasFlightPoint(previous, record) };
+  }
+  atlasBeforeFlightRender();
+  const stage = globe?.canvas?.parentElement;
+  if (state.view !== "atlas" || !stage) {
+    atlasPauseFlight(false);
+    atlasFlight = null;
+    return;
+  }
+  stage.dataset.flightDepth = depth;
+  stage.dataset.flightRecord = uaState.selected || "";
+  if (before && (before.image || before.map && globe instanceof ResearchMap && before.camera.flat === globe.flat)) {
+    atlasFlyCamera(before, globe, record);
+  }
+};
+
+const atlasBeforeFlightGuide = uaStartGuide;
+uaStartGuide = function () {
+  atlasPauseFlight(false);
+  atlasFlight = null;
+  atlasBeforeFlightGuide();
+};
+
+const atlasBeforeFlightGo = uaGo;
+uaGo = function (patch = {}, replace = false) {
+  atlasCameraFinish?.();
+  if (!("orbit" in patch) && ("scale" in patch || patch.selected)) patch = { ...patch, orbit: false };
+  if (!("interior" in patch) && ("scale" in patch || "selected" in patch || "mode" in patch)) patch = { ...patch, interior: null };
+  if (["interior", "selected", "scale"].some(key => key in patch && patch[key] !== uaState[key])) {
+    if (globe instanceof AtlasInteriorScene) globe.flushView();
+    patch = { ...patch, interiorView: null };
+  }
+  if (atlasFlight && !("orbit" in patch && "interior" in patch) &&
+      ["selected", "scale", "region", "country", "q", "collection", "scope"].some(key => key in patch && patch[key] !== uaState[key])) {
+    atlasPauseFlight(false);
+    atlasFlight = null;
+  }
+  atlasBeforeFlightGo(patch, replace);
+};
+const atlasBeforeFlightURL = uaURL;
+uaURL = function () {
+  const href = atlasBeforeFlightURL() + (uaState.orbit ? "&orbit=1" : "");
+  const interior = atlasCurrentInterior();
+  if (!interior) return href;
+  const view = interior.zones && uaState.interiorView;
+  return href + "&interior=" + interior.id + (view ? "&interiorView=" + encodeURIComponent(JSON.stringify(view)) : "");
+};
+const atlasBeforeFlightParse = uaParse;
+uaParse = function (query) {
+  atlasPauseFlight(false);
+  atlasFlight = null;
+  const params = new URLSearchParams(query);
+  uaState.orbit = !query || (params.get("orbit") === "1" && params.get("scale") === "world" && !params.get("selected"));
+  uaState.interior = params.get("interior");
+  const interior = atlasInteriorFor(params.get("selected"));
+  uaState.interiorView = params.get("scale") === "facility" && interior?.id === uaState.interior
+    ? atlasParseInteriorView(params.get("interiorView"), interior) : null;
+  atlasBeforeFlightParse(query);
+};
+const atlasBeforeInteriorRail = uaSelectedRail;
+uaSelectedRail = function (record, rows) {
+  const interior = atlasCurrentInterior();
+  if (interior) return atlasInteriorRail(interior);
+  return atlasBeforeInteriorRail(record, rows);
+};
+const atlasBeforeInteriorMount = uaMount;
+uaMount = function () {
+  const interior = atlasCurrentInterior();
+  if (interior) globe = new AtlasInteriorScene($("#ua-map"), interior, uaState.interiorView);
+  else atlasBeforeInteriorMount();
+};
+const atlasBeforeInteriorMapAction = uaMapAction;
+uaMapAction = function (action) {
+  if (!(globe instanceof AtlasInteriorScene)) return atlasBeforeInteriorMapAction(action);
+  if (action === "reset") globe.reset();
+  else if (action === "in" || action === "out") globe.zoomTo(globe.zoom * (action === "in" ? 1.3 : 1 / 1.3));
+};
+const atlasBeforeFlightRefresh = uaRefreshData;
+uaRefreshData = function () {
+  if (atlasCurrentInterior()) {
+    $("#ua-directory").innerHTML = uaRecordTable(uaRows());
+    return;
+  }
+  atlasBeforeFlightRefresh();
+  atlasSyncFlightScale();
+};
+
+function atlasSyncFlightScale() {
+  const stage = globe?.canvas?.parentElement;
+  if (!stage || state.view !== "atlas") return;
+  const depth = uaState.orbit ? 0 : uaState.scale + 1;
+  stage.dataset.flightDepth = depth;
+  document.querySelectorAll(".flight-dock [data-flight-step]").forEach(b => {
+    if (Number(b.dataset.flightStep) === depth) b.setAttribute("aria-current", "step");
+    else b.removeAttribute("aria-current");
+  });
+}
+document.addEventListener("ua-feature-select", atlasSyncFlightScale);
+
+function atlasOrbitIntro() {
+  return `<header class="ua-intro flight-intro"><div class="flight-kicker"><span class="flight-signal" aria-hidden="true"></span> Compute Atlas</div>
+    <h1>From orbit<br><em>to the rack.</em></h1>
+    <p>Explore the physical world behind compute, from global clusters to the inside of a data hall.</p>
+    <div class="flight-entry"><button class="flight-primary" data-flight-step="1">Descend to Earth</button>
+    <button class="flight-link" data-flight-routes>Choose a flight</button></div></header>`;
+}
+
+window.addEventListener("click", event => {
+  const button = event.target.closest("[data-flight-step]");
+  if (!button || state.view !== "atlas") return;
+  event.stopImmediatePropagation();
+  const step = Number(button.dataset.flightStep);
+  if (atlasFlight) {
+    atlasPauseFlight();
+    atlasFlightJump(step, true);
+  } else atlasFlyToScale(step);
+}, true);
+
+document.addEventListener("click", event => {
+  if (state.view !== "atlas") return;
+  const data = event.target.closest("button")?.dataset;
+  if (!data) return;
+  if ("flightRoutes" in data) return atlasOpenFlights();
+  if (data.flightLaunch) {
+    const route = ATLAS_FLIGHTS.find(candidate => candidate.id === data.flightLaunch);
+    if (!route) return;
+    $("#tour").hidden = true;
+    atlasFlight = { route, step: 0, playing: !atlasReducedMotion.matches };
+    atlasFlightJump(0, true);
+    if (window.scrollY > 60) $(".ua-map-panel")?.scrollIntoView({ block: "start" });
+    return;
+  }
+  if ("flightPlay" in data && atlasFlight) {
+    if (atlasFlight.playing) return atlasPauseFlight();
+    atlasFlight.playing = true;
+    event.target.closest("button").textContent = "Pause";
+    atlasFlightJump(atlasFlight.step >= (atlasInteriorFor(atlasFlight.route.id) ? 7 : 6) ? 0 : atlasFlight.step + 1, true);
+    return;
+  }
+  if ("flightNext" in data && atlasFlight) {
+    atlasPauseFlight();
+    atlasFlightJump(atlasFlight.step + 1, true);
+    return;
+  }
+  if ("flightEnter" in data) {
+    atlasPauseFlight(false);
+    atlasFlyToScale(7);
+    return;
+  }
+  if ("flightExterior" in data) {
+    atlasPauseFlight(false);
+    if (atlasFlight) atlasFlight.step = 6;
+    uaGo({ interior: null, scale: 5 });
+    $("[data-flight-enter]")?.focus({ preventScroll: true });
+    return;
+  }
+  if (globe instanceof AtlasInteriorScene) {
+    if (data.flightZone) globe.select(data.flightZone);
+    if (data.flightSection) globe.setPlan(data.flightSection === "plan");
+    if ("flightVideo" in data && globe.interior.video) {
+      const player = document.createElement("iframe");
+      player.className = "flight-video";
+      player.title = "Google Lenoir data center walkthrough";
+      player.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      player.allowFullscreen = true;
+      player.referrerPolicy = "strict-origin-when-cross-origin";
+      player.src = "https://www.youtube-nocookie.com/embed/" + globe.interior.video + "?autoplay=1";
+      $(".flight-video-cover").replaceWith(player);
+      player.focus();
+    }
+  }
+});
+
+for (const event of ["pointerdown", "wheel", "keydown"]) {
+  document.addEventListener(event, e => {
+    if (e.target.id !== "ua-map") return;
+    atlasPauseFlight();
+    atlasCameraFinish?.();
+  }, { capture: true, passive: true });
+}
+document.addEventListener("visibilitychange", () => { if (document.hidden) atlasPauseFlight(); });
 
 window.ATLAS_BOOTSTRAPPING=false;routeFromHash();document.documentElement.classList.add('research-ready','atlas-ready','workspace-ready','campus-ready','layers-ready','catalog-ready','operator-ready','publisher-ready');document.dispatchEvent(new Event('atlas-ready'));</script>
 </body></html>

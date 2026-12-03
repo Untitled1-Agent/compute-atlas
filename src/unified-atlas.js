@@ -48,7 +48,7 @@ function uaURL(){
   if(s.camera)p.set('camera',catalogCameraToken(s.camera));if(s.sceneCamera)p.set('sceneCamera',JSON.stringify(s.sceneCamera));
   p.set('layers',Object.keys(s.layers).filter(k=>s.layers[k]).join(','));return '#atlas?'+p;
 }
-function uaRemember(){if(globe?.ua){if(globe instanceof ResearchMap)uaState.camera=catalogCameraSnapshot(globe);else if(globe.snapshot)uaState.sceneCamera=globe.snapshot();}}
+function uaRemember(){if(globe?.ua){if(globe instanceof ResearchMap){if(!globe.cameraFlight)uaState.camera=catalogCameraSnapshot(globe);}else if(globe.snapshot)uaState.sceneCamera=globe.snapshot();}}
 function uaGo(patch={},replace=false){
   clearTimeout(uaInputTimer);closeDrawer();closeSearch();if(state.tour>=0)endTour();uaRemember();
   if('selected' in patch&&patch.selected!==uaState.selected){uaState.feature=null;uaState.scene=null;uaState.sceneCamera=null;uaState.members=[];}
